@@ -2,6 +2,7 @@ import streamlit as st
 from typing import List, Dict, Optional, Tuple, Any
 import json
 import os
+import html
 import base64
 import time
 import hashlib
@@ -42,20 +43,29 @@ CUSTOM_CSS = """
   .ff-big { font-size: 2rem; font-weight: 800; }
   .ff-num { font-size: 1.8rem; font-weight: 800; opacity:.95 }
 
-  .stButton>button {
+  .stButton>button,
+  [data-testid="stBaseButton-secondary"] {
     border-radius: 9px !important;
     padding: .24rem .4rem;
     font-weight: 700;
     font-size: .8rem;
-    border: 1px solid white;
-    background: transparent;
-    color: #fff;
-    box-shadow: 0 5px 12px rgba(79,70,229,.26);
+    border: 1px solid rgb(255, 196, 60) !important;
+    background: rgb(247, 182, 18) !important;
+    color: rgb(14, 17, 23) !important;
+    box-shadow: none !important;
     transition: transform .06s ease, filter .2s ease;
     min-width: 30px;
   }
-  .stButton>button:hover { filter: brightness(1.07) }
-  .stButton>button:active { transform: translateY(1px) }
+  .stButton>button:hover,
+  [data-testid="stBaseButton-secondary"]:hover { filter: brightness(1.08) }
+  .stButton>button:active,
+  [data-testid="stBaseButton-secondary"]:active { transform: translateY(1px) }
+  .stButton>button:disabled,
+  [data-testid="stBaseButton-secondary"]:disabled {
+    opacity: 0.4 !important;
+    filter: grayscale(0.35);
+    cursor: not-allowed !important;
+  }
 
   /* Sales Assistant chip (primary button only) */
   .stButton>button[kind="primary"],
@@ -132,6 +142,127 @@ CUSTOM_CSS = """
   [data-testid="stException"], [data-testid="stAlert"] {
     color: #fff !important;
   }
+
+  .ff-standings {
+    margin: 0 auto 1.7rem;
+    padding: 1rem 1.2rem 1.15rem;
+    max-width: 920px;
+    border: 1px solid rgba(247, 182, 18, 0.28);
+    border-radius: 18px;
+    background: rgba(247, 182, 18, 0.06);
+  }
+  .ff-standings-label {
+    text-align: center;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    color: rgb(247, 182, 18);
+    margin-bottom: 0.25rem;
+  }
+  .ff-standings-sub {
+    text-align: center;
+    opacity: 0.72;
+    font-size: 0.92rem;
+    margin-bottom: 0.85rem;
+  }
+  .ff-team-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: 0;
+  }
+  .ff-team-chip {
+    flex: 1 1 140px;
+    max-width: 220px;
+    text-align: center;
+    padding: 0.85rem 1rem;
+  }
+  .ff-team-chip .pos {
+    font-weight: 800;
+    opacity: 0.9;
+    margin-right: 0.35rem;
+  }
+  .ff-round-card {
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+    padding: 1.1rem 1.2rem 1.15rem;
+    min-height: 148px;
+    margin-bottom: 0.85rem;
+    transition: border-color .15s ease, filter .15s ease, transform .12s ease;
+  }
+  .ff-round-card.ff-clickable { cursor: pointer; }
+  .ff-round-card .ff-round-title {
+    font-weight: 800;
+    font-size: 1.28rem;
+    letter-spacing: .2px;
+    margin-bottom: 0.45rem;
+  }
+  .ff-round-card .ff-round-desc {
+    opacity: .82;
+    font-size: 0.98rem;
+    line-height: 1.4;
+  }
+  .ff-round-card.ff-end {
+    background: rgba(180, 36, 48, 0.16);
+    border: 1px solid rgba(255, 92, 104, 0.55);
+  }
+  .ff-round-card.ff-played {
+    background: rgba(46, 160, 90, 0.18);
+    border: 1px solid rgba(90, 210, 130, 0.42);
+    cursor: default;
+  }
+  .ff-tick {
+    color: rgb(110, 230, 150);
+    margin-right: 0.35rem;
+  }
+  .ff-played-badge {
+    margin-top: 0.7rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: rgb(150, 230, 175);
+  }
+
+  /* Invisible hit-area so the card itself is the control */
+  div[data-testid="stHorizontalBlock"] > div[data-testid="stColumn"] {
+    position: relative;
+  }
+  [class*="st-key-play_round_"],
+  .st-key-end_game_btn {
+    position: absolute !important;
+    inset: 0 0 auto 0;
+    height: 100% !important;
+    z-index: 2;
+    margin: 0 !important;
+  }
+  [class*="st-key-play_round_"] button,
+  .st-key-end_game_btn button,
+  [class*="st-key-play_round_"] [data-testid="stBaseButton-secondary"],
+  .st-key-end_game_btn [data-testid="stBaseButton-secondary"] {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 148px !important;
+    opacity: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: transparent !important;
+    cursor: pointer !important;
+  }
+  div[data-testid="stColumn"]:has([class*="st-key-play_round_"]):hover .ff-round-card:not(.ff-played) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    border-color: rgba(247, 182, 18, 0.45);
+  }
+  div[data-testid="stColumn"]:has(.st-key-end_game_btn):hover .ff-round-card.ff-end {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+    border-color: rgba(255, 130, 140, 0.8);
+  }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -192,9 +323,16 @@ def load_rounds_from_file(path: str) -> List[Round]:
                 if not isinstance(r, dict):
                     continue
                 title = r.get("title", "Round")
+                description = r.get("description", "")
+                if not isinstance(description, str):
+                    description = ""
                 questions = _clean_questions(r.get("questions", []))
                 if isinstance(title, str) and questions:
-                    rounds.append({"title": title, "questions": questions})
+                    rounds.append({
+                        "title": title,
+                        "description": description.strip(),
+                        "questions": questions,
+                    })
             return rounds or [{"title": "Round 1", "questions": DEFAULT_QUESTIONS}]
 
         if isinstance(data, list):
@@ -228,9 +366,10 @@ defaults = {
     "team_names": [],  # frozen team labels for the whole game
 
     # rounds
-    "screen": "home",        # home | round_intro | question | results_wait| final
+    "screen": "home",        # home | round_menu | question | results_wait | final
     "round_index": 0,
     "q_in_round": 0,
+    "played_rounds": [],
 
     # teams
     "num_teams": 2,
@@ -901,33 +1040,69 @@ def start_game(num_teams: int):
 
     st.session_state.round_index = 0
     st.session_state.q_in_round = 0
+    st.session_state.played_rounds = []
     st.session_state.revealed_map = {}
     st.session_state.assigned_map = {}
 
     st.session_state.finished = False
     st.session_state.started = True
-    st.session_state.screen = "round_intro"
+    st.session_state.screen = "round_menu"
+
+def play_round(idx: int):
+    st.session_state.round_index = int(idx)
+    st.session_state.q_in_round = 0
+    st.session_state.screen = "question"
+
+def end_game():
+    st.session_state.finished = True
+    st.session_state.screen = "results_wait"
+
+@st.dialog("End this game?")
+def confirm_end_game_dialog():
+    st.write("You'll go to the final standings and won't be able to play more rounds.")
+    cancel_col, ok_col = st.columns(2)
+    with cancel_col:
+        if st.button("Cancel", use_container_width=True):
+            st.rerun()
+    with ok_col:
+        if st.button("Yes, finish", use_container_width=True):
+            end_game()
+            st.rerun()
+
+def finish_current_round():
+    played = list(st.session_state.get("played_rounds") or [])
+    idx = int(st.session_state.round_index)
+    if idx not in played:
+        played.append(idx)
+    st.session_state.played_rounds = played
+    st.session_state.screen = "round_menu"
+
+def ranked_standings() -> List[Tuple[int, str, int]]:
+    labels = team_labels(st.session_state.num_teams)
+    scores = st.session_state.team_scores or [0] * len(labels)
+    rows = list(zip(labels, scores))
+    rows.sort(key=lambda item: (-int(item[1]), str(item[0])))
+    ranking: List[Tuple[int, str, int]] = []
+    prev_score: Optional[int] = None
+    prev_pos = 0
+    for i, (lab, pts) in enumerate(rows, start=1):
+        pts_i = int(pts)
+        if prev_score is None or pts_i != prev_score:
+            pos = i
+            prev_pos = pos
+            prev_score = pts_i
+        else:
+            pos = prev_pos
+        ranking.append((pos, lab, pts_i))
+    return ranking
 
 def go_prev():
-    if st.session_state.screen == "question":
-        if st.session_state.q_in_round > 0:
-            st.session_state.q_in_round -= 1
-            return
-        st.session_state.screen = "round_intro"
+    if st.session_state.screen != "question":
         return
-
-    if st.session_state.screen == "round_intro":
-        if st.session_state.round_index > 0:
-            st.session_state.round_index -= 1
-            st.session_state.q_in_round = max(0, len(round_questions()) - 1)
-            st.session_state.screen = "question"
-            return
+    if st.session_state.q_in_round > 0:
+        st.session_state.q_in_round -= 1
 
 def go_next():
-    if st.session_state.screen == "round_intro":
-        st.session_state.screen = "question"
-        return
-
     if st.session_state.screen != "question":
         return
 
@@ -935,14 +1110,7 @@ def go_next():
         st.session_state.q_in_round += 1
         return
 
-    if st.session_state.round_index < len(ROUNDS) - 1:
-        st.session_state.round_index += 1
-        st.session_state.q_in_round = 0
-        st.session_state.screen = "round_intro"
-        return
-
-    st.session_state.finished = True
-    st.session_state.screen = "results_wait"
+    finish_current_round()
 
 def go_home():
     for k, v in defaults.items():
@@ -1095,60 +1263,108 @@ if st.session_state.finished and st.session_state.screen == "results_wait":
 
 
 # ---------------------------
-# Round intro screen
+# Round menu screen
 # ---------------------------
-if st.session_state.started and st.session_state.screen == "round_intro":
-    labels = team_labels(st.session_state.num_teams)
-    r = current_round()
-    title = r.get("title", f"Round {st.session_state.round_index + 1}")
+if st.session_state.screen == "round_intro":
+    st.session_state.screen = "round_menu"
 
-    # ---- CENTERED CONTAINER ----
-    left, center, right = st.columns([1, 2, 1])
-    with center:
+if st.session_state.started and st.session_state.screen == "round_menu":
+    played = set(st.session_state.get("played_rounds") or [])
 
-        # Title (hard centered)
+    st.markdown(
+        """
+        <div class="ff-center" style="margin-top:1.4rem; margin-bottom:1.1rem;">
+            <h1 class="ff-title" style="font-size:2.6rem; margin:0;">Choose a round</h1>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    if played:
+        chips = []
+        for pos, lab, pts in ranked_standings():
+            chips.append(
+                "<div class='ff-card ff-team-chip'>"
+                f"<span class='pos'>#{pos}</span>"
+                f"<b>Team {html.escape(str(lab))}</b>"
+                f"<div>{pts} pts</div>"
+                "</div>"
+            )
+        standings_sub = "Ranked by score · tied teams share a place"
+    else:
+        chips = [
+            f"<div class='ff-card ff-team-chip'><b>Team {html.escape(str(lab))}</b></div>"
+            for lab in team_labels(st.session_state.num_teams)
+        ]
+        standings_sub = "Scores appear here after the first round"
+    st.markdown(
+        "<div class='ff-standings'>"
+        "<div class='ff-standings-label'>Standings</div>"
+        f"<div class='ff-standings-sub'>{standings_sub}</div>"
+        f"<div class='ff-team-row'>{''.join(chips)}</div>"
+        "</div>",
+        unsafe_allow_html=True,
+    )
+
+    def render_end_card():
         st.markdown(
-            f"""
-            <div class="ff-center" style="margin-top:2.5rem; margin-bottom:1.5rem;">
-                <h1 class="ff-title" style="font-size:4.2rem; margin:0;">
-                    🎯 {title}
-                </h1>
+            """
+            <div class="ff-round-card ff-end ff-clickable">
+                <div class="ff-round-title">End game</div>
+                <div class="ff-round-desc">Wrap up and see the final standings.</div>
             </div>
             """,
-            unsafe_allow_html=True
+            unsafe_allow_html=True,
         )
+        if st.button("End game", key="end_game_btn", use_container_width=True):
+            confirm_end_game_dialog()
 
-        st.button("🚀 GO!", on_click=go_next, use_container_width=True)
-
-        # ---- Standings (only after round 1) ----
-        if st.session_state.round_index > 0:
-            st.markdown("<div style='margin-top:2.2rem;'></div>", unsafe_allow_html=True)
-
-            ranking = sorted(
-                zip(labels, st.session_state.team_scores),
-                key=lambda x: x[1],
-                reverse=True,
+    def render_round_card(idx: int):
+        rnd = ROUNDS[idx]
+        title = html.escape(str(rnd.get("title", f"Round {idx + 1}")))
+        desc = html.escape(str(rnd.get("description") or "Play this round."))
+        done = idx in played
+        extra = " ff-played" if done else " ff-clickable"
+        tick = "<span class='ff-tick'>✓</span>" if done else ""
+        badge = "<div class='ff-played-badge'>Played</div>" if done else ""
+        st.markdown(
+            f"""
+            <div class="ff-round-card{extra}">
+                <div class="ff-round-title">{tick}{title}</div>
+                <div class="ff-round-desc">{desc}</div>
+                {badge}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        if not done:
+            st.button(
+                f"Play {rnd.get('title', 'round')}",
+                key=f"play_round_{idx}",
+                use_container_width=True,
+                on_click=play_round,
+                args=(idx,),
             )
 
-            for pos, (lab, pts) in enumerate(ranking, start=1):
-                st.markdown(
-                    f"""
-                    <div class="ff-card" style="margin:.45rem 0;">
-                        <span class="ff-big">#{pos}</span>
-                        <b class="ff-big" style="margin-left:1%; margin-right:1%;">
-                            Team {lab}
-                        </b>
-                        {pts} pts
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
+    cards: List[Any] = list(range(len(ROUNDS))) + ["end"]
+    for row_start in range(0, len(cards), 3):
+        cols = st.columns(3)
+        for col, item in zip(cols, cards[row_start:row_start + 3]):
+            with col:
+                if item == "end":
+                    render_end_card()
+                else:
+                    render_round_card(int(item))
+        st.write("")
 
     st.stop()
 
 # ---------------------------
 # Question screen
 # ---------------------------
+if st.session_state.screen != "question":
+    st.stop()
+
 q = current_question()
 rid = ensure_state_for_current_question()
 revealed = st.session_state.revealed_map[rid]
@@ -1289,9 +1505,12 @@ st.divider()
 # Navigation
 nav1, nav_mid, nav3 = st.columns([1, 2, 1])
 with nav1:
-    st.button("⬅️ Previous", use_container_width=True, on_click=go_prev)
+    if st.session_state.q_in_round > 0:
+        st.button("⬅️ Previous", use_container_width=True, on_click=go_prev)
 with nav3:
-    st.button("Next ➡️", use_container_width=True, on_click=go_next)
+    last_q = st.session_state.q_in_round >= len(round_questions()) - 1
+    next_label = "Finish round ➡️" if last_q else "Next ➡️"
+    st.button(next_label, use_container_width=True, on_click=go_next)
 
 # Strike overlay (auto-hide via rerun)
 if st.session_state.show_strike:

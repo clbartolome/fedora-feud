@@ -79,13 +79,14 @@ http://localhost:8501
 ## 🧾 Questions File Format
 
 The `files/questions.json` file defines the quiz as a list of rounds.  
-Each round has a **title** and **questions**. Each question has a **prompt** and a list of **answers** with point values. Rounds play in order from first to last.
+Each round has a **title**, a **description** (shown on the round menu) and **questions**. Each question has a **prompt** and a list of **answers** with point values. Players pick remaining rounds from the menu in any order.
 
 ```json
 {
   "rounds": [
     {
       "title": "Round 1",
+      "description": "A short summary of what this round covers.",
       "questions": [
         {
           "prompt": "Name something people double-check before leaving home",

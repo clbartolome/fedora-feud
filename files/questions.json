@@ -2,6 +2,7 @@
   "rounds": [
     {
       "title": "Strategy refresher",
+      "description": "Red Hat’s four strategic priorities from the 2026–2029 Spring Plan.",
       "questions": [
         {
           "prompt": "According to the 2026–2029 Spring Plan executive summary, what are Red Hat’s four strategic priorities?",
@@ -16,6 +17,7 @@
     },
     {
       "title": "Fun spare",
+      "description": "Which Fedora release names were real — and which one never shipped.",
       "questions": [
         {
           "prompt": "Which of these really were Fedora release names: Beefy Miracle, Spherical Cow, Schrödinger’s Cat, Heisenbug, Quantum Fedora?",
@@ -30,6 +32,7 @@
     },
     {
       "title": "Warm-up",
+      "description": "Adoption maturity dimensions, and what Assess, Measure and Advance help us do.",
       "questions": [
         {
           "prompt": "Name the four dimensions of adoption maturity.",
@@ -52,6 +55,7 @@
     },
     {
       "title": "Round 1 • Virtualization",
+      "description": "Evidence, acceptance checks, and validation steps for Linux VM groups.",
       "questions": [
         {
           "prompt": "What four pieces of evidence show that the first Linux VM group is operating successfully?",
@@ -85,6 +89,7 @@
     },
     {
       "title": "Round 2 • Security",
+      "description": "Why Lightwell matters for LHHG, and what must be true before recommending a fix.",
       "questions": [
         {
           "prompt": "What four security needs make Lightwell worth investigating for LHHG?",
