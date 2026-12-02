@@ -4,7 +4,6 @@ import json
 import os
 import html
 import base64
-import time
 import hashlib
 
 st.set_page_config(page_title="Fedora Feud", page_icon="❓", layout="wide")
@@ -45,25 +44,30 @@ CUSTOM_CSS = """
 
   .stButton>button,
   [data-testid="stBaseButton-secondary"] {
-    border-radius: 9px !important;
-    padding: .24rem .4rem;
+    border-radius: 12px !important;
+    padding: .42rem .7rem;
     font-weight: 700;
-    font-size: .8rem;
-    border: 1px solid rgb(255, 196, 60) !important;
-    background: rgb(247, 182, 18) !important;
-    color: rgb(14, 17, 23) !important;
+    font-size: .86rem;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)) !important;
+    color: rgba(255,255,255,0.94) !important;
     box-shadow: none !important;
-    transition: transform .06s ease, filter .2s ease;
+    backdrop-filter: blur(8px);
+    transition: transform .06s ease, border-color .15s ease, background .15s ease;
     min-width: 30px;
   }
   .stButton>button:hover,
-  [data-testid="stBaseButton-secondary"]:hover { filter: brightness(1.08) }
+  [data-testid="stBaseButton-secondary"]:hover {
+    filter: none;
+    background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.07)) !important;
+    border-color: rgba(255,255,255,0.38) !important;
+  }
   .stButton>button:active,
   [data-testid="stBaseButton-secondary"]:active { transform: translateY(1px) }
   .stButton>button:disabled,
   [data-testid="stBaseButton-secondary"]:disabled {
     opacity: 0.4 !important;
-    filter: grayscale(0.35);
+    filter: grayscale(0.2);
     cursor: not-allowed !important;
   }
 
@@ -97,37 +101,23 @@ CUSTOM_CSS = """
 
   #MainMenu, header, footer {visibility: hidden;}
 
-  /* --- Strike overlay --- */
-  .ff-strike {
-    position: fixed; inset: 0;
-    display: flex; align-items: center; justify-content: center;
-    z-index: 10000;
-    pointer-events: none;
+  /* End-game confirm: Streamlit dialogs stay light; keep buttons readable */
+  [data-testid="stDialog"],
+  [data-testid="stDialog"] > div,
+  [data-testid="stModal"] {
+    background: rgb(1, 24, 51) !important;
+    color: rgba(255,255,255,0.92) !important;
+    color-scheme: dark !important;
   }
-  .ff-strike::before{
-    content:"";
-    position: absolute; inset: 0;
-    background: radial-gradient(circle at 50% 50%, rgba(255,70,70,.18), rgba(0,0,0,0) 60%);
-    animation: strikeFlash .6s ease-out;
-  }
-  .ff-x {
-    font-size: clamp(6rem, 22vw, 28rem);
-    font-weight: 900;
-    line-height: 1;
-    color: rgba(255,70,70,0.95);
-    text-shadow: 0 8px 24px rgba(0,0,0,.35), 0 0 30px rgba(255,70,70,.35);
-    transform: rotate(-8deg);
-    animation: strikePop .6s cubic-bezier(.2,.8,.2,1);
-  }
-  @keyframes strikePop {
-    0% { transform: scale(.6) rotate(-8deg); opacity: 0; }
-    60% { transform: scale(1.1) rotate(-8deg); opacity: 1; }
-    100% { transform: scale(1) rotate(-8deg); opacity: 1; }
-  }
-  @keyframes strikeFlash {
-    0% { opacity: .0; }
-    30% { opacity: .6; }
-    100% { opacity: .0; }
+  [data-testid="stDialog"] p,
+  [data-testid="stDialog"] span,
+  [data-testid="stDialog"] h1,
+  [data-testid="stDialog"] h2,
+  [data-testid="stDialog"] h3,
+  [data-testid="stDialog"] [data-testid="stMarkdownContainer"],
+  [data-testid="stDialog"] [data-testid="stMarkdownContainer"] p,
+  [data-testid="stDialog"] [data-testid="stWidgetLabel"] p {
+    color: rgba(255,255,255,0.92) !important;
   }
 
   /* Compact selectbox styling */
@@ -212,19 +202,23 @@ CUSTOM_CSS = """
     border: 1px solid rgba(255, 92, 104, 0.55);
   }
   .ff-round-card.ff-played {
-    background: rgba(46, 160, 90, 0.18);
-    border: 1px solid rgba(90, 210, 130, 0.42);
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(255,255,255,0.08);
+    opacity: 0.78;
     cursor: default;
+    box-shadow: none;
   }
   .ff-tick {
-    color: rgb(110, 230, 150);
+    color: rgba(255,255,255,0.72);
     margin-right: 0.35rem;
   }
   .ff-played-badge {
     margin-top: 0.7rem;
     font-weight: 700;
     font-size: 0.9rem;
-    color: rgb(150, 230, 175);
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   /* Invisible hit-area so the card itself is the control */
@@ -256,12 +250,246 @@ CUSTOM_CSS = """
   div[data-testid="stColumn"]:has([class*="st-key-play_round_"]):hover .ff-round-card:not(.ff-played) {
     filter: brightness(1.1);
     transform: translateY(-1px);
-    border-color: rgba(247, 182, 18, 0.45);
+    border-color: rgba(255,255,255,0.35);
   }
   div[data-testid="stColumn"]:has(.st-key-end_game_btn):hover .ff-round-card.ff-end {
     filter: brightness(1.12);
     transform: translateY(-1px);
     border-color: rgba(255, 130, 140, 0.8);
+  }
+
+  .ff-edition {
+    text-align: center;
+    margin: -0.4rem 0 1.8rem;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: clamp(0.82rem, 1.7vw, 1.12rem);
+    background: linear-gradient(180deg, #ffe7a3 0%, #f7b612 70%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 10px rgba(247, 182, 18, 0.28));
+  }
+
+  .ff-vs {
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    gap: 14px;
+    margin: 0 auto 1.5rem;
+    max-width: 860px;
+  }
+  .ff-side {
+    flex: 1 1 0;
+    text-align: center;
+    padding: 1rem 1.1rem 1.05rem;
+    border-radius: 18px;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+    box-shadow: none;
+  }
+  .ff-side-rh {
+    border: 1px solid rgba(90, 220, 150, 0.42);
+    background: linear-gradient(180deg, rgba(36, 160, 100, 0.22), rgba(20, 60, 50, 0.25));
+  }
+  .ff-side-sa {
+    border: 1px solid rgba(176, 120, 255, 0.45);
+    background: linear-gradient(180deg, rgba(110, 60, 190, 0.28), rgba(40, 24, 70, 0.28));
+  }
+  .ff-side-kicker, .ff-side-name, .ff-side-pts, .ff-side-unit {
+    position: relative;
+    z-index: 1;
+  }
+  .ff-side-kicker {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    opacity: 0.75;
+    font-weight: 700;
+  }
+  .ff-side-name {
+    font-weight: 800;
+    font-size: 1.15rem;
+    margin: 0.2rem 0 0.35rem;
+  }
+  .ff-side-pts {
+    font-weight: 800;
+    font-size: 2.35rem;
+    line-height: 1;
+  }
+  .ff-side-unit { opacity: 0.7; font-weight: 700; font-size: 0.85rem; margin-top: 0.15rem; }
+  .ff-vs-mid {
+    align-self: center;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    opacity: 0.8;
+    font-size: 1.05rem;
+  }
+  .ff-vs-compact .ff-side { padding: 0.7rem 0.9rem; }
+  .ff-vs-compact .ff-side-name { font-size: 1rem; }
+  .ff-vs-compact .ff-side-pts { font-size: 1.7rem; }
+  .ff-vs-lg .ff-side { padding: 1.4rem 1.2rem 1.3rem; }
+  .ff-vs-lg .ff-side-name { font-size: 1.45rem; }
+  .ff-vs-lg .ff-side-pts { font-size: 3.2rem; }
+  .ff-side-lead { box-shadow: none; }
+  .ff-winner {
+    text-align: center;
+    font-weight: 800;
+    font-size: 2rem;
+    margin: 1.2rem 0 0.4rem;
+    letter-spacing: 0.04em;
+  }
+  .ff-winner.rh { color: rgb(120, 230, 170); }
+  .ff-winner.sa { color: rgb(196, 150, 255); }
+  .ff-winner.tie { color: rgba(255,255,255,0.88); }
+
+  .ff-result-bar {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    min-height: clamp(220px, 38vh, 340px);
+    margin: 1.2rem auto 0;
+    max-width: 980px;
+    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255,255,255,0.04);
+    box-shadow: 0 16px 48px rgba(0,0,0,.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ff-result-bar .ff-fill-h,
+  .ff-result-bar .ff-fill-sa {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 0;
+  }
+  .ff-result-bar .ff-fill-h {
+    left: 0;
+    animation: ffResultLtr 1.35s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .ff-result-bar .ff-fill-sa {
+    right: 0;
+    animation: ffResultRtl 1.35s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  @keyframes ffResultLtr { from { width: 0; } to { width: var(--w); } }
+  @keyframes ffResultRtl { from { width: 0; } to { width: var(--w); } }
+  .ff-result-body {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    width: 100%;
+    padding: 1.4rem 1.2rem;
+  }
+  .ff-result-scores {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    padding: 0 8%;
+    font-weight: 800;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    line-height: 1;
+  }
+  .ff-result-scores .rh { color: rgb(150, 245, 190); }
+  .ff-result-scores .sa { color: rgb(214, 180, 255); }
+  .ff-result-labels {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.55rem 8% 0;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    opacity: 0.9;
+  }
+
+  .ff-answer {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    min-height: 92px;
+    margin: 0 0 0.7rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    box-shadow: 0 10px 30px rgba(0,0,0,.28);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ff-answer-hidden { cursor: pointer; }
+  .ff-answer:not(.ff-answer-hidden)::after {
+    content: "";
+    position: absolute;
+    top: 12%;
+    bottom: 12%;
+    left: 50%;
+    width: 1px;
+    background: rgba(255,255,255,0.18);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .ff-fill-h, .ff-fill-sa {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 0;
+    pointer-events: none;
+    z-index: 0;
+    box-shadow: none;
+  }
+  .ff-fill-h {
+    left: 0;
+    background: linear-gradient(90deg, rgba(36, 170, 105, 0.42), rgba(70, 220, 140, 0.58));
+  }
+  .ff-fill-sa {
+    right: 0;
+    background: linear-gradient(270deg, rgba(110, 55, 200, 0.42), rgba(176, 120, 255, 0.6));
+  }
+  .ff-answer-body {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 0.9rem 1.1rem;
+    width: 100%;
+  }
+  .ff-answer-pts { opacity: 0.85; font-weight: 700; margin-top: 0.15rem; }
+
+  /* Each team keeps its own half: RH left, SA right */
+  .ff-mode-hatters.ff-anim .ff-fill-h,
+  .ff-mode-split.ff-anim .ff-fill-h { animation: ffFillLtrHalf 0.9s ease forwards; }
+  .ff-mode-ai.ff-anim .ff-fill-sa,
+  .ff-mode-split.ff-anim .ff-fill-sa { animation: ffFillRtlHalf 0.9s ease forwards; }
+  .ff-mode-hatters.ff-static .ff-fill-h,
+  .ff-mode-split.ff-static .ff-fill-h { width: 50%; }
+  .ff-mode-ai.ff-static .ff-fill-sa,
+  .ff-mode-split.ff-static .ff-fill-sa { width: 50%; }
+  @keyframes ffFillLtrHalf { from { width: 0; } to { width: 50%; } }
+  @keyframes ffFillRtlHalf { from { width: 0; } to { width: 50%; } }
+  .ff-mode-plain.ff-anim .ff-answer-body { animation: ffFadeIn 0.45s ease; }
+  @keyframes ffFadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  [class*="st-key-reveal_ans_"] {
+    position: absolute !important;
+    inset: 0;
+    z-index: 2;
+    margin: 0 !important;
+  }
+  [class*="st-key-reveal_ans_"] button,
+  [class*="st-key-reveal_ans_"] [data-testid="stBaseButton-secondary"] {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 92px !important;
+    opacity: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    color: transparent !important;
+    cursor: pointer !important;
+  }
+  div[data-testid="stColumn"]:has([class*="st-key-reveal_ans_"]):hover .ff-answer-hidden {
+    filter: brightness(1.1);
+    border-color: rgba(247, 182, 18, 0.45);
   }
 </style>
 """
@@ -277,12 +505,12 @@ DEFAULT_QUESTIONS: List[Question] = [
     {
         "prompt": "Name something people double-check before leaving home",
         "answers": [
-            {"text": "Keys", "points": 32},
-            {"text": "Phone", "points": 27},
-            {"text": "Wallet", "points": 18},
-            {"text": "Lights off", "points": 9},
-            {"text": "Door locked", "points": 8},
-            {"text": "Stove/Gas", "points": 6},
+            {"text": "Keys", "points": 32, "ai": True},
+            {"text": "Phone", "points": 27, "ai": False},
+            {"text": "Wallet", "points": 18, "ai": True},
+            {"text": "Lights off", "points": 9, "ai": False},
+            {"text": "Door locked", "points": 8, "ai": False},
+            {"text": "Stove/Gas", "points": 6, "ai": False},
         ],
     }
 ]
@@ -299,7 +527,14 @@ def _clean_questions(raw_questions: Any, max_answers: int = 15) -> List[Question
         if isinstance(prompt, str) and isinstance(answers, list) and 1 <= len(answers) <= max_answers:
             item: Question = {
                 "prompt": prompt,
-                "answers": [{"text": str(a.get("text", "")), "points": int(a.get("points", 0))} for a in answers if isinstance(a, dict)],
+                "answers": [
+                    {
+                        "text": str(a.get("text", "")),
+                        "points": int(a.get("points", 0)),
+                        "ai": bool(a.get("ai", False)),
+                    }
+                    for a in answers if isinstance(a, dict)
+                ],
             }
             if "sales_assistance" in q:
                 item["sales_assistance"] = q.get("sales_assistance")
@@ -363,7 +598,6 @@ HAS_LOGO = os.path.exists("fedora_feud.png")
 defaults = {
     "started": False,
     "finished": False,
-    "team_names": [],  # frozen team labels for the whole game
 
     # rounds
     "screen": "home",        # home | round_menu | question | results_wait | final
@@ -371,20 +605,14 @@ defaults = {
     "q_in_round": 0,
     "played_rounds": [],
 
-    # teams
-    "num_teams": 2,
-    "team_scores": [],
+    "rh_score": 0,
+    "sa_score": 0,
 
     # per-question maps (keyed by (round_index, q_in_round))
     "revealed_map": {},
-    "assigned_map": {},
-
-    # strike overlay
-    "show_strike": False,
-    "strike_nonce": 0,
-    "strike_hide_at": 0.0,
-    "team_label_mode": "Letters",  # "Letters" | "Numbers"
-
+    "award_map": {},
+    "just_revealed": {},
+    "undo": None,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -393,19 +621,78 @@ for k, v in defaults.items():
 # ---------------------------
 # Helpers
 # ---------------------------
-def team_labels(n: int) -> List[str]:
-    # If the game already started, use the frozen names
-    names = st.session_state.get("team_names", [])
-    if isinstance(names, list) and len(names) == n and all(isinstance(x, str) for x in names):
-        return names
-
-    # Otherwise (home / before start), compute preview labels
-    mode = str(st.session_state.get("team_label_mode", "letters")).strip().lower()
-    if mode.startswith("num"):
-        return [str(i + 1) for i in range(n)]
-    return [chr(ord("A") + i) for i in range(min(n, 26))]
-
 def clamp(n, mn, mx): return max(mn, min(n, mx))
+
+def standings_html(size: str = "") -> str:
+    rh = int(st.session_state.get("rh_score") or 0)
+    sa = int(st.session_state.get("sa_score") or 0)
+    size_cls = f" {size}" if size else ""
+    rh_lead = " ff-side-lead" if rh > sa else ""
+    sa_lead = " ff-side-lead" if sa > rh else ""
+    return (
+        f"<div class='ff-vs{size_cls}'>"
+        f"<div class='ff-side ff-side-rh{rh_lead}'>"
+        f"<div class='ff-side-kicker'>The humans</div>"
+        f"<div class='ff-side-name'>Red Hatters</div>"
+        f"<div class='ff-side-pts'>{rh}</div>"
+        f"<div class='ff-side-unit'>pts</div>"
+        f"</div>"
+        f"<div class='ff-vs-mid'>VS</div>"
+        f"<div class='ff-side ff-side-sa{sa_lead}'>"
+        f"<div class='ff-side-kicker'>The AI</div>"
+        f"<div class='ff-side-name'>Sales Assistant</div>"
+        f"<div class='ff-side-pts'>{sa}</div>"
+        f"<div class='ff-side-unit'>pts</div>"
+        f"</div>"
+        f"</div>"
+    )
+
+def results_fill_html() -> str:
+    rh = int(st.session_state.get("rh_score") or 0)
+    sa = int(st.session_state.get("sa_score") or 0)
+    total = rh + sa
+    if total <= 0:
+        rh_pct = sa_pct = 50.0
+    else:
+        rh_pct = 100.0 * rh / total
+        sa_pct = 100.0 * sa / total
+    if rh > sa:
+        winner, wclass = "Red Hatters win", "rh"
+    elif sa > rh:
+        winner, wclass = "Sales Assistant wins", "sa"
+    else:
+        winner, wclass = "It's a tie", "tie"
+    return (
+        f"<div class='ff-result-bar'>"
+        f"<div class='ff-fill-h' style='--w:{rh_pct:.2f}%'></div>"
+        f"<div class='ff-fill-sa' style='--w:{sa_pct:.2f}%'></div>"
+        f"<div class='ff-result-body'>"
+        f"<div class='ff-result-scores'><span class='rh'>{rh}</span><span class='sa'>{sa}</span></div>"
+        f"<div class='ff-result-labels'><span>Red Hatters</span><span>Sales Assistant</span></div>"
+        f"</div></div>"
+        f"<div class='ff-winner {wclass}'>{html.escape(winner)}</div>"
+    )
+
+def answer_card_html(ans: Dict[str, Any], idx: int, revealed: bool, mode: Optional[str], animate: bool) -> str:
+    if not revealed:
+        return (
+            "<div class='ff-answer ff-answer-hidden ff-clickable'>"
+            f"<div class='ff-num'>#{idx + 1}</div>"
+            "</div>"
+        )
+    pts = int(ans.get("points", 0))
+    text = html.escape(str(ans.get("text", "")))
+    scored = mode in ("hatters", "split", "ai")
+    mode_cls = f" ff-mode-{mode}" if scored else " ff-mode-plain"
+    motion = " ff-anim" if animate else " ff-static"
+    return (
+        f"<div class='ff-answer{mode_cls}{motion}'>"
+        "<div class='ff-fill-h'></div><div class='ff-fill-sa'></div>"
+        "<div class='ff-answer-body'>"
+        f"<div class='ff-big'>{text}</div>"
+        f"<div class='ff-answer-pts'>{pts} pts</div>"
+        "</div></div>"
+    )
 
 def has_sales_assistance(q: Question) -> bool:
     val = q.get("sales_assistance")
@@ -1023,27 +1310,25 @@ def ensure_state_for_current_question() -> QKey:
         if len(cur) != n_answers:
             st.session_state.revealed_map[rid] = (cur + [False] * n_answers)[:n_answers]
 
-    if rid not in st.session_state.assigned_map:
-        st.session_state.assigned_map[rid] = [None] * n_answers
+    if rid not in st.session_state.award_map:
+        st.session_state.award_map[rid] = [None] * n_answers
     else:
-        cur2 = st.session_state.assigned_map[rid]
+        cur2 = st.session_state.award_map[rid]
         if len(cur2) != n_answers:
-            st.session_state.assigned_map[rid] = (cur2 + [None] * n_answers)[:n_answers]
+            st.session_state.award_map[rid] = (cur2 + [None] * n_answers)[:n_answers]
 
     return rid
 
-def start_game(num_teams: int):
-    st.session_state.num_teams = clamp(int(num_teams), 1, 15)
-    
-    st.session_state.team_names = team_labels(st.session_state.num_teams)
-    st.session_state.team_scores = [0] * st.session_state.num_teams
-
+def start_game():
+    st.session_state.rh_score = 0
+    st.session_state.sa_score = 0
     st.session_state.round_index = 0
     st.session_state.q_in_round = 0
     st.session_state.played_rounds = []
     st.session_state.revealed_map = {}
-    st.session_state.assigned_map = {}
-
+    st.session_state.award_map = {}
+    st.session_state.just_revealed = {}
+    st.session_state.undo = None
     st.session_state.finished = False
     st.session_state.started = True
     st.session_state.screen = "round_menu"
@@ -1055,7 +1340,7 @@ def play_round(idx: int):
 
 def end_game():
     st.session_state.finished = True
-    st.session_state.screen = "results_wait"
+    st.session_state.screen = "final"
 
 @st.dialog("End this game?")
 def confirm_end_game_dialog():
@@ -1076,25 +1361,6 @@ def finish_current_round():
         played.append(idx)
     st.session_state.played_rounds = played
     st.session_state.screen = "round_menu"
-
-def ranked_standings() -> List[Tuple[int, str, int]]:
-    labels = team_labels(st.session_state.num_teams)
-    scores = st.session_state.team_scores or [0] * len(labels)
-    rows = list(zip(labels, scores))
-    rows.sort(key=lambda item: (-int(item[1]), str(item[0])))
-    ranking: List[Tuple[int, str, int]] = []
-    prev_score: Optional[int] = None
-    prev_pos = 0
-    for i, (lab, pts) in enumerate(rows, start=1):
-        pts_i = int(pts)
-        if prev_score is None or pts_i != prev_score:
-            pos = i
-            prev_pos = pos
-            prev_score = pts_i
-        else:
-            pos = prev_pos
-        ranking.append((pos, lab, pts_i))
-    return ranking
 
 def go_prev():
     if st.session_state.screen != "question":
@@ -1121,40 +1387,66 @@ if st.session_state.get("_questions_fp") != QUESTIONS_FP:
         go_home()
     st.session_state["_questions_fp"] = QUESTIONS_FP
 
-def assign_team(ans_idx: int, team_idx: Optional[int]):
+def snapshot_for_undo(rid: QKey) -> None:
+    st.session_state.undo = {
+        "rid": rid,
+        "rh_score": int(st.session_state.rh_score or 0),
+        "sa_score": int(st.session_state.sa_score or 0),
+        "revealed": list(st.session_state.revealed_map[rid]),
+        "awarded": list(st.session_state.award_map[rid]),
+    }
+
+def undo_last() -> None:
+    u = st.session_state.get("undo")
+    if not u:
+        return
+    rid = tuple(u["rid"])
+    st.session_state.rh_score = int(u["rh_score"])
+    st.session_state.sa_score = int(u["sa_score"])
+    st.session_state.revealed_map[rid] = list(u["revealed"])
+    st.session_state.award_map[rid] = list(u["awarded"])
+    st.session_state.just_revealed = {}
+    st.session_state.undo = None
+
+def reveal_answer(ans_idx: int):
     rid = ensure_state_for_current_question()
-    q = current_question()
-    pts = int(q["answers"][ans_idx]["points"])
-    prev = st.session_state.assigned_map[rid][ans_idx]
-
-    if prev is not None:
-        st.session_state.team_scores[prev] = max(0, st.session_state.team_scores[prev] - pts)
-
-    st.session_state.assigned_map[rid][ans_idx] = team_idx
-    if team_idx is not None:
-        st.session_state.team_scores[team_idx] += pts
-
+    if st.session_state.revealed_map[rid][ans_idx]:
+        return
+    snapshot_for_undo(rid)
+    ans = current_question()["answers"][ans_idx]
+    pts = int(ans.get("points", 0))
+    if bool(ans.get("ai")):
+        mode = "split"
+        st.session_state.rh_score += pts
+        st.session_state.sa_score += pts
+    else:
+        mode = "hatters"
+        st.session_state.rh_score += pts
     st.session_state.revealed_map[rid][ans_idx] = True
+    st.session_state.award_map[rid][ans_idx] = mode
+    st.session_state.just_revealed = {"rid": rid, "idxs": [ans_idx]}
 
-def reveal_only(ans_idx: int):
+def reveal_remaining():
     rid = ensure_state_for_current_question()
-    q = current_question()
-    pts = int(q["answers"][ans_idx]["points"])
-
-    prev_team = st.session_state.assigned_map[rid][ans_idx]
-    if prev_team is not None:
-        st.session_state.team_scores[prev_team] = max(0, st.session_state.team_scores[prev_team] - pts)
-        st.session_state.assigned_map[rid][ans_idx] = None
-
-    st.session_state.revealed_map[rid][ans_idx] = True
-
-def trigger_strike():
-    st.session_state.show_strike = True
-    st.session_state.strike_nonce = st.session_state.get("strike_nonce", 0) + 1
-    st.session_state.strike_hide_at = time.time() + 2.0  # seconds
+    if all(st.session_state.revealed_map[rid]):
+        return
+    snapshot_for_undo(rid)
+    newly: List[int] = []
+    for i, ans in enumerate(current_question()["answers"]):
+        if st.session_state.revealed_map[rid][i]:
+            continue
+        if bool(ans.get("ai")):
+            st.session_state.sa_score += int(ans.get("points", 0))
+            st.session_state.award_map[rid][i] = "ai"
+        else:
+            st.session_state.award_map[rid][i] = "plain"
+        st.session_state.revealed_map[rid][i] = True
+        newly.append(i)
+    if newly:
+        st.session_state.just_revealed = {"rid": rid, "idxs": newly}
 
 # ---------------------------
-# Home (team count)
+# Home
 # ---------------------------
 if not st.session_state.started and not st.session_state.finished:
     c1, c2, c3 = st.columns([1,2,1])
@@ -1166,99 +1458,30 @@ if not st.session_state.started and not st.session_state.finished:
                 f"<div style='display:flex;justify-content:center;'><img src='data:image/png;base64,{b64}' style='width:80%;height:auto;'></div>",
                 unsafe_allow_html=True
             )
-
-        teams = st.selectbox(
-            "Choose the number of teams and press Start.",
-            options=list(range(1, 16)),
-            index=1,
-            help="From 1 to 15",
-            key="teams_select"
-        )
-        st.write("")
-        label_mode = st.selectbox(
-            "Team labels",
-            options=["Letters", "Numbers"],
-            key="team_label_mode",
-            help="Choose how teams are displayed (A/B/C… or 1/2/3…).",
-        )
-        st.button("🚀 Start", use_container_width=True, on_click=start_game, args=(teams,))
+        st.markdown("<div style='height:0.6rem'></div>", unsafe_allow_html=True)
+        st.button("Let's begin", use_container_width=True, on_click=start_game)
     st.stop()
 
 # ---------------------------
-# Final results (centered)
+# Final results
 # ---------------------------
+if st.session_state.screen == "results_wait":
+    st.session_state.screen = "final"
+
 if st.session_state.screen == "final":
-    labels = team_labels(st.session_state.num_teams)
-    scores = st.session_state.team_scores
-    ranking = sorted(zip(labels, scores), key=lambda x: x[1], reverse=True)
-
+    st.markdown(
+        """
+        <div class="ff-center" style="padding:1.6rem 0 0.2rem;">
+            <h1 class="ff-title" style="font-size:2.8rem; margin:0;">Final score</h1>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    st.markdown(results_fill_html(), unsafe_allow_html=True)
+    st.markdown("<div style='height:1.4rem'></div>", unsafe_allow_html=True)
     c1, c2, c3 = st.columns([1, 2, 1])
     with c2:
-        st.markdown("<div class='ff-center' style='padding:2.0rem 0'>", unsafe_allow_html=True)
-        st.markdown("<h1 class='ff-title' style='font-size:4rem; margin-bottom:1rem;'>🏁 Final Standings</h1>", unsafe_allow_html=True)
-        st.markdown("</div>", unsafe_allow_html=True)
-
-        for pos, (lab, pts) in enumerate(ranking, start=1):
-            st.markdown(
-                f"<div class='ff-card' style='margin:.45rem 0; text-align:left;'>"
-                f"<span class='ff-big'>#{pos}</span>"
-                f"<b class='ff-big' style='margin-left: 1%; margin-right: 1%'>Team {lab}</b>"
-                f"{pts} pts</div>",
-                unsafe_allow_html=True
-            )
-
-        st.divider()
-
-        st.balloons()
-        
-        
-        st.button("🏠 Play again", on_click=go_home, use_container_width=True)
-
-    st.stop()
-# ---------------------------
-# Results wait screen (manual pause)
-# ---------------------------
-if st.session_state.finished and st.session_state.screen == "results_wait":
-
-    c1, c2, c3 = st.columns([1, 2, 1])
-    with c2:
-        st.markdown(
-            """
-            <div class="ff-center" style="padding:2.8rem 0 1.2rem 0;">
-              <h1 class="ff-title" style="font-size:3.8rem; margin-bottom:.6rem;">
-                Calculating results…
-              </h1>
-              <div style="opacity:.85; font-size:1.1rem;">
-                Please wait a moment
-              </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        st.markdown("<div style='height:24px'></div>", unsafe_allow_html=True)
-
-
-        # Loading GIF
-        if os.path.exists("load.gif"):
-            with open("load.gif", "rb") as fh:
-                b64 = base64.b64encode(fh.read()).decode()
-
-            st.markdown(
-                f"""
-                <div class="ff-center">
-                <img src="data:image/gif;base64,{b64}"
-                    style="max-width:240px; width:100%; opacity:.95;" />
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-            
-        st.divider()   
-        
-
-        st.button("Continue ➡️", on_click=lambda: setattr(st.session_state, "screen", "final"), use_container_width=True)
-
+        st.button("Play again", on_click=go_home, use_container_width=True)
     st.stop()
 
 
@@ -1280,31 +1503,7 @@ if st.session_state.started and st.session_state.screen == "round_menu":
         unsafe_allow_html=True,
     )
 
-    if played:
-        chips = []
-        for pos, lab, pts in ranked_standings():
-            chips.append(
-                "<div class='ff-card ff-team-chip'>"
-                f"<span class='pos'>#{pos}</span>"
-                f"<b>Team {html.escape(str(lab))}</b>"
-                f"<div>{pts} pts</div>"
-                "</div>"
-            )
-        standings_sub = "Ranked by score · tied teams share a place"
-    else:
-        chips = [
-            f"<div class='ff-card ff-team-chip'><b>Team {html.escape(str(lab))}</b></div>"
-            for lab in team_labels(st.session_state.num_teams)
-        ]
-        standings_sub = "Scores appear here after the first round"
-    st.markdown(
-        "<div class='ff-standings'>"
-        "<div class='ff-standings-label'>Standings</div>"
-        f"<div class='ff-standings-sub'>{standings_sub}</div>"
-        f"<div class='ff-team-row'>{''.join(chips)}</div>"
-        "</div>",
-        unsafe_allow_html=True,
-    )
+    st.markdown(standings_html(), unsafe_allow_html=True)
 
     def render_end_card():
         st.markdown(
@@ -1368,8 +1567,9 @@ if st.session_state.screen != "question":
 q = current_question()
 rid = ensure_state_for_current_question()
 revealed = st.session_state.revealed_map[rid]
-assigned = st.session_state.assigned_map[rid]
-labels = team_labels(st.session_state.num_teams)
+awarded = st.session_state.award_map[rid]
+just = st.session_state.get("just_revealed") or {}
+just_idxs = just.get("idxs") if just.get("rid") == rid else []
 
 head_left, head_right = st.columns([4, 1])
 with head_left:
@@ -1378,13 +1578,11 @@ with head_right:
     rtitle = current_round().get("title", f"Round {st.session_state.round_index + 1}")
     st.caption(f"{rtitle} - Q {st.session_state.q_in_round + 1} / {len(round_questions())}")
 
-# st.caption(f"{rtitle}\n\nQ {st.session_state.q_in_round + 1} / {len(round_questions())}" )
-
 st.divider()
 
-# Strike (button aligned to the right) + optional Sales Assistant
+hidden_left = any(not x for x in revealed)
 if has_sales_assistance(q):
-    sa_col, _empt, strike_col = st.columns([3, 9, 1])
+    sa_col, _empt, rev_col = st.columns([3, 6, 3])
     with sa_col:
         st.button(
             "Sales Assistant ↗",
@@ -1392,12 +1590,14 @@ if has_sales_assistance(q):
             type="primary",
             key=f"sales_assist_{rid[0]}_{rid[1]}",
         )
-    with strike_col:
-        st.button("❌", key="strike_btn", on_click=trigger_strike)
+    with rev_col:
+        if hidden_left:
+            st.button("Reveal remaining", key=f"reveal_rest_{rid[0]}_{rid[1]}", on_click=reveal_remaining, use_container_width=True)
 else:
-    _empt, strike_col = st.columns([12, 1])
-    with strike_col:
-        st.button("❌", key="strike_btn", on_click=trigger_strike)
+    _empt, rev_col = st.columns([9, 3])
+    with rev_col:
+        if hidden_left:
+            st.button("Reveal remaining", key=f"reveal_rest_{rid[0]}_{rid[1]}", on_click=reveal_remaining, use_container_width=True)
 
 if has_sales_assistance(q):
     mount_sales_assistant_helper(
@@ -1405,124 +1605,40 @@ if has_sales_assistance(q):
         load_sales_assistance_markdown(q.get("sales_assistance")),
     )
 
-st.components.v1.html(
-    """
-    <script>
-    (function () {
-      const doc = window.parent.document;
-
-      // Add once (Streamlit reruns the script often)
-      if (window.parent.__fedoraFeudHotkeysBound) return;
-      window.parent.__fedoraFeudHotkeysBound = true;
-
-      doc.addEventListener("keydown", function (evt) {
-
-        // Don't trigger while typing in inputs/selects
-        const el = doc.activeElement;
-        const tag = el ? el.tagName : "";
-        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-
-        if (doc.getElementById("ff-sa-overlay")) return;
-
-        if (evt.key === "e" || evt.key === "E") {
-          // Find the ❌ button and click it
-          const buttons = Array.from(doc.querySelectorAll("button"));
-          const strikeBtn = buttons.find(b => (b.innerText || "").trim() === "❌");
-          if (strikeBtn) strikeBtn.click();
-        }
-      });
-    })();
-    </script>
-    """,
-    height=0,
-)
-
-
-# Answers
 for i, a in enumerate(q["answers"]):
-    left, right = st.columns([11, 1])
-    with left:
+    wrap = st.columns(1)[0]
+    with wrap:
         if revealed[i]:
             st.markdown(
-                f"<div class='ff-card ff-success ff-center popIn'>"
-                f"<div class='ff-big'>{a['text']}</div><div>{a['points']} pts</div></div>",
+                answer_card_html(a, i, True, awarded[i], i in (just_idxs or [])),
                 unsafe_allow_html=True,
             )
         else:
-            st.markdown(
-                f"<div class='ff-card ff-center'><div class='ff-num'>#{i+1}</div></div>",
-                unsafe_allow_html=True,
+            st.markdown(answer_card_html(a, i, False, None, False), unsafe_allow_html=True)
+            st.button(
+                f"Reveal answer {i + 1}",
+                key=f"reveal_ans_{rid[0]}_{rid[1]}_{i}",
+                use_container_width=True,
+                on_click=reveal_answer,
+                args=(i,),
             )
 
-    with right:
-        dd_key = f"sel_{st.session_state.round_index}_{st.session_state.q_in_round}_{i}"
-        if dd_key not in st.session_state:
-            if assigned[i] is not None:
-                st.session_state[dd_key] = labels[assigned[i]]
-            elif revealed[i]:
-                st.session_state[dd_key] = "Show"
-            else:
-                st.session_state[dd_key] = "(choose)"
-
-        options = ["(choose)", "Show"] + labels
-
-        def on_select_change(ans_idx=i, key=dd_key):
-            val = st.session_state[key]
-            if val == "(choose)":
-                return
-            if val == "Show":
-                reveal_only(ans_idx)
-                return
-            if val in labels:
-                assign_team(ans_idx, labels.index(val))
-                
-        # Ensure current value is valid
-        if st.session_state[dd_key] not in options:
-            st.session_state[dd_key] = "(choose)"
-
-        st.selectbox(
-            f"Select team for answer {i+1}",
-            options=options,
-            key=dd_key,
-            label_visibility="collapsed",
-            on_change=on_select_change,
-        )
-
-    st.write("")
-
+st.divider()
+st.markdown(standings_html("ff-vs-compact"), unsafe_allow_html=True)
 st.divider()
 
-# Scoreboard
-items = ''.join([
-    f"<div class='ff-pill' style='background-color: orange;color: rgb(14, 17, 23);'>"
-    f"<span class='lbl'>Team {l}:</span><span class='val'>{v}</span></div>"
-    for l, v in zip(labels, st.session_state.team_scores)
-])
-st.markdown(f"<div class='ff-toolbar'>{items}</div>", unsafe_allow_html=True)
-
-st.divider()
-
-# Navigation
 nav1, nav_mid, nav3 = st.columns([1, 2, 1])
 with nav1:
     if st.session_state.q_in_round > 0:
         st.button("⬅️ Previous", use_container_width=True, on_click=go_prev)
+with nav_mid:
+    undo = st.session_state.get("undo")
+    can_undo = bool(undo) and tuple(undo.get("rid") or ()) == rid
+    if can_undo:
+        _sp_l, undo_col, _sp_r = st.columns([1, 2, 1])
+        with undo_col:
+            st.button("Undo last", use_container_width=True, on_click=undo_last, key=f"undo_last_{rid[0]}_{rid[1]}")
 with nav3:
     last_q = st.session_state.q_in_round >= len(round_questions()) - 1
     next_label = "Finish round ➡️" if last_q else "Next ➡️"
     st.button(next_label, use_container_width=True, on_click=go_next)
-
-# Strike overlay (auto-hide via rerun)
-if st.session_state.show_strike:
-    st.markdown(
-        f"<div class='ff-strike' id='strike-{st.session_state.strike_nonce}'><div class='ff-x'>✕</div></div>",
-        unsafe_allow_html=True
-    )
-    remaining = st.session_state.strike_hide_at - time.time()
-    if remaining > 0:
-        time.sleep(remaining)
-    st.session_state.show_strike = False
-    try:
-        st.rerun()
-    except AttributeError:
-        st.experimental_rerun()

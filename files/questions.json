@@ -7,10 +7,10 @@
         {
           "prompt": "According to the 2026–2029 Spring Plan executive summary, what are Red Hat’s four strategic priorities?",
           "answers": [
-            {"text": "Agentic AI", "points": 5},
-            {"text": "Virtualization", "points": 5},
-            {"text": "Security", "points": 5},
-            {"text": "Digital sovereignty", "points": 5}
+            {"text": "Agentic AI", "points": 5, "ai": true},
+            {"text": "Virtualization", "points": 5, "ai": false},
+            {"text": "Security", "points": 5, "ai": true},
+            {"text": "Digital sovereignty", "points": 5, "ai": false}
           ]
         }
       ]
@@ -22,10 +22,10 @@
         {
           "prompt": "Which of these really were Fedora release names: Beefy Miracle, Spherical Cow, Schrödinger’s Cat, Heisenbug, Quantum Fedora?",
           "answers": [
-            {"text": "Beefy Miracle (Fedora 17)", "points": 5},
-            {"text": "Spherical Cow (Fedora 18)", "points": 5},
-            {"text": "Schrödinger’s Cat (Fedora 19)", "points": 5},
-            {"text": "Heisenbug (Fedora 20)", "points": 5}
+            {"text": "Beefy Miracle (Fedora 17)", "points": 5, "ai": true},
+            {"text": "Spherical Cow (Fedora 18)", "points": 5, "ai": true},
+            {"text": "Schrödinger’s Cat (Fedora 19)", "points": 5, "ai": false},
+            {"text": "Heisenbug (Fedora 20)", "points": 5, "ai": false}
           ]
         }
       ]
@@ -37,18 +37,18 @@
         {
           "prompt": "Name the four dimensions of adoption maturity.",
           "answers": [
-            {"text": "Product Usage", "points": 5},
-            {"text": "Performance", "points": 5},
-            {"text": "Proficiency", "points": 5},
-            {"text": "Perception", "points": 5}
+            {"text": "Product Usage", "points": 5, "ai": true},
+            {"text": "Performance", "points": 5, "ai": false},
+            {"text": "Proficiency", "points": 5, "ai": true},
+            {"text": "Perception", "points": 5, "ai": false}
           ]
         },
         {
           "prompt": "What do Assess, Measure and Advance help us do?",
           "answers": [
-            {"text": "Assess — observable current customer state", "points": 5},
-            {"text": "Measure — evidence to collect", "points": 5},
-            {"text": "Advance — practical capability actions that close the gap", "points": 5}
+            {"text": "Assess — observable current customer state", "points": 5, "ai": true},
+            {"text": "Measure — evidence to collect", "points": 5, "ai": false},
+            {"text": "Advance — practical capability actions that close the gap", "points": 5, "ai": false}
           ]
         }
       ]
@@ -61,28 +61,28 @@
           "prompt": "What four pieces of evidence show that the first Linux VM group is operating successfully?",
           "sales_assistance": "sales_assistance/question_1.md",
           "answers": [
-            {"text": "Completed scheduled report runs", "points": 5},
-            {"text": "Application-owner acceptance", "points": 5},
-            {"text": "Successful backup restore and service-recovery test", "points": 5},
-            {"text": "Recorded support ownership, escalation and operating handoff", "points": 5}
+            {"text": "Completed scheduled report runs", "points": 5, "ai": true},
+            {"text": "Application-owner acceptance", "points": 5, "ai": false},
+            {"text": "Successful backup restore and service-recovery test", "points": 5, "ai": true},
+            {"text": "Recorded support ownership, escalation and operating handoff", "points": 5, "ai": false}
           ]
         },
         {
           "prompt": "What four acceptance checks must the next Linux VM group pass before broader migration?",
           "answers": [
-            {"text": "Complete scheduled reports", "points": 5},
-            {"text": "Pass agreed restore/recovery checks", "points": 5},
-            {"text": "Rollback accepted", "points": 5},
-            {"text": "Support handoff accepted", "points": 5}
+            {"text": "Complete scheduled reports", "points": 5, "ai": true},
+            {"text": "Pass agreed restore/recovery checks", "points": 5, "ai": true},
+            {"text": "Rollback accepted", "points": 5, "ai": false},
+            {"text": "Support handoff accepted", "points": 5, "ai": false}
           ]
         },
         {
           "prompt": "What four steps remain to validate the next Linux VM group and agree the broader migration milestone?",
           "answers": [
-            {"text": "Select a representative workload", "points": 5},
-            {"text": "Approve its change window", "points": 5},
-            {"text": "Complete representative migration and recovery tests", "points": 5},
-            {"text": "Agree the broader migration milestone after validation", "points": 5}
+            {"text": "Select a representative workload", "points": 5, "ai": false},
+            {"text": "Approve its change window", "points": 5, "ai": true},
+            {"text": "Complete representative migration and recovery tests", "points": 5, "ai": false},
+            {"text": "Agree the broader migration milestone after validation", "points": 5, "ai": true}
           ]
         }
       ]
@@ -94,28 +94,28 @@
         {
           "prompt": "What four security needs make Lightwell worth investigating for LHHG?",
           "answers": [
-            {"text": "Address newly exposed open-source vulnerabilities, including AI discoveries", "points": 10},
-            {"text": "Remediate unmanaged application dependencies", "points": 10},
-            {"text": "Avoid operational downtime", "points": 10},
-            {"text": "Avoid breaking upgrades or forced code refactoring", "points": 10}
+            {"text": "Address newly exposed open-source vulnerabilities, including AI discoveries", "points": 10, "ai": true},
+            {"text": "Remediate unmanaged application dependencies", "points": 10, "ai": false},
+            {"text": "Avoid operational downtime", "points": 10, "ai": true},
+            {"text": "Avoid breaking upgrades or forced code refactoring", "points": 10, "ai": false}
           ]
         },
         {
           "prompt": "What four checks are needed before recommending a dependency fix?",
           "answers": [
-            {"text": "Exact dependency names and versions", "points": 10},
-            {"text": "Lightwell coverage and fix availability", "points": 10},
-            {"text": "Application compatibility", "points": 10},
-            {"text": "Approval, deployment and rollback path", "points": 10}
+            {"text": "Exact dependency names and versions", "points": 10, "ai": true},
+            {"text": "Lightwell coverage and fix availability", "points": 10, "ai": true},
+            {"text": "Application compatibility", "points": 10, "ai": false},
+            {"text": "Approval, deployment and rollback path", "points": 10, "ai": false}
           ]
         },
         {
           "prompt": "Which four claims would go beyond the evidence supplied in these notes?",
           "answers": [
-            {"text": "Lightwell covers the exact package/version", "points": 10},
-            {"text": "A compatible fix is available", "points": 10},
-            {"text": "Remediation has succeeded in production", "points": 10},
-            {"text": "Remediation time has measurably improved", "points": 10}
+            {"text": "Lightwell covers the exact package/version", "points": 10, "ai": false},
+            {"text": "A compatible fix is available", "points": 10, "ai": true},
+            {"text": "Remediation has succeeded in production", "points": 10, "ai": false},
+            {"text": "Remediation time has measurably improved", "points": 10, "ai": false}
           ]
         }
       ]
