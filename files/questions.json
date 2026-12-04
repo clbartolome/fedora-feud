@@ -2,14 +2,14 @@
   "rounds": [
     {
       "title": "Strategy refresher",
-      "description": "Red Hat’s four strategic priorities from the 2026–2029 Spring Plan.",
+      "description": "Red Hat’s four strategic priorities...",
       "questions": [
         {
           "prompt": "According to the 2026–2029 Spring Plan executive summary, what are Red Hat’s four strategic priorities?",
           "answers": [
-            {"text": "Agentic AI", "points": 5, "ai": true},
+            {"text": "Agentic AI", "points": 5, "ai": false},
             {"text": "Virtualization", "points": 5, "ai": false},
-            {"text": "Security", "points": 5, "ai": true},
+            {"text": "Security", "points": 5, "ai": false},
             {"text": "Digital sovereignty", "points": 5, "ai": false}
           ]
         }
@@ -17,13 +17,13 @@
     },
     {
       "title": "Fun spare",
-      "description": "Which Fedora release names were real — and which one never shipped.",
+      "description": "Which of these Fedora names were real releases — and which one is a decoy.",
       "questions": [
         {
           "prompt": "Which of these really were Fedora release names: Beefy Miracle, Spherical Cow, Schrödinger’s Cat, Heisenbug, Quantum Fedora?",
           "answers": [
-            {"text": "Beefy Miracle (Fedora 17)", "points": 5, "ai": true},
-            {"text": "Spherical Cow (Fedora 18)", "points": 5, "ai": true},
+            {"text": "Beefy Miracle (Fedora 17)", "points": 5, "ai": false},
+            {"text": "Spherical Cow (Fedora 18)", "points": 5, "ai": false},
             {"text": "Schrödinger’s Cat (Fedora 19)", "points": 5, "ai": false},
             {"text": "Heisenbug (Fedora 20)", "points": 5, "ai": false}
           ]
@@ -37,85 +37,117 @@
         {
           "prompt": "Name the four dimensions of adoption maturity.",
           "answers": [
-            {"text": "Product Usage", "points": 5, "ai": true},
+            {"text": "Product Usage", "points": 5, "ai": false},
             {"text": "Performance", "points": 5, "ai": false},
-            {"text": "Proficiency", "points": 5, "ai": true},
+            {"text": "Proficiency", "points": 5, "ai": false},
             {"text": "Perception", "points": 5, "ai": false}
           ]
         },
         {
           "prompt": "What do Assess, Measure and Advance help us do?",
           "answers": [
-            {"text": "Assess — observable current customer state", "points": 5, "ai": true},
-            {"text": "Measure — evidence to collect", "points": 5, "ai": false},
-            {"text": "Advance — practical capability actions that close the gap", "points": 5, "ai": false}
+            {"text": "Assess: observable current customer state", "points": 5, "ai": false},
+            {"text": "Measure: evidence to collect", "points": 5, "ai": false},
+            {"text": "Advance: practical capability actions that close the gap", "points": 5, "ai": false}
           ]
         }
       ]
     },
     {
-      "title": "Round 1 • Virtualization",
-      "description": "Evidence, acceptance checks, and validation steps for Linux VM groups.",
+      "title": "Virtualization Scenario",
+      "description": "Platforms, evidence of progress, and next actions from the account plan.",
       "questions": [
         {
-          "prompt": "What four pieces of evidence show that the first Linux VM group is operating successfully?",
-          "sales_assistance": "sales_assistance/question_1.md",
+          "prompt": "Which platforms does the account plan say the central systems and property offices use?",
           "answers": [
-            {"text": "Completed scheduled report runs", "points": 5, "ai": true},
-            {"text": "Application-owner acceptance", "points": 5, "ai": false},
-            {"text": "Successful backup restore and service-recovery test", "points": 5, "ai": true},
-            {"text": "Recorded support ownership, escalation and operating handoff", "points": 5, "ai": false}
+            {"text": "z/VM", "points": 5, "ai": true},
+            {"text": "PowerVM", "points": 5, "ai": true},
+            {"text": "VMware", "points": 5, "ai": true},
+            {"text": "RHV", "points": 5, "ai": true}
           ]
         },
         {
-          "prompt": "What four acceptance checks must the next Linux VM group pass before broader migration?",
+          "prompt": "What evidence would help us judge progress?",
           "answers": [
-            {"text": "Complete scheduled reports", "points": 5, "ai": true},
-            {"text": "Pass agreed restore/recovery checks", "points": 5, "ai": true},
-            {"text": "Rollback accepted", "points": 5, "ai": false},
-            {"text": "Support handoff accepted", "points": 5, "ai": false}
+            {"text": "Workload inventory", "points": 5, "ai": false},
+            {"text": "Migration counts", "points": 5, "ai": true},
+            {"text": "Readiness checks", "points": 5, "ai": false},
+            {"text": "Application tests", "points": 5, "ai": false}
           ]
         },
         {
-          "prompt": "What four steps remain to validate the next Linux VM group and agree the broader migration milestone?",
+          "prompt": "What should the customer and account team do next?",
           "answers": [
-            {"text": "Select a representative workload", "points": 5, "ai": false},
-            {"text": "Approve its change window", "points": 5, "ai": true},
-            {"text": "Complete representative migration and recovery tests", "points": 5, "ai": false},
-            {"text": "Agree the broader migration milestone after validation", "points": 5, "ai": true}
+            {"text": "Agree placement", "points": 5, "ai": true},
+            {"text": "Completion gates", "points": 5, "ai": false},
+            {"text": "Check prerequisites", "points": 5, "ai": false},
+            {"text": "Scope support", "points": 5, "ai": false}
           ]
         }
       ]
     },
     {
-      "title": "Round 2 • Security",
-      "description": "Why Lightwell matters for LHHG, and what must be true before recommending a fix.",
+      "title": "Security Scenario",
+      "description": "Unknown remediation details, evidence of progress, and next actions.",
       "questions": [
         {
-          "prompt": "What four security needs make Lightwell worth investigating for LHHG?",
+          "prompt": "What remediation details are still unknown in the account plan?",
           "answers": [
-            {"text": "Address newly exposed open-source vulnerabilities, including AI discoveries", "points": 10, "ai": true},
-            {"text": "Remediate unmanaged application dependencies", "points": 10, "ai": false},
-            {"text": "Avoid operational downtime", "points": 10, "ai": true},
-            {"text": "Avoid breaking upgrades or forced code refactoring", "points": 10, "ai": false}
+            {"text": "Lightwell fit unknown", "points": 10, "ai": true},
+            {"text": "Production fix unverified", "points": 10, "ai": true},
+            {"text": "Approver unknown", "points": 10, "ai": true},
+            {"text": "Remediation time unknown", "points": 10, "ai": true}
           ]
         },
         {
-          "prompt": "What four checks are needed before recommending a dependency fix?",
+          "prompt": "What evidence would help us judge progress?",
           "answers": [
-            {"text": "Exact dependency names and versions", "points": 10, "ai": true},
-            {"text": "Lightwell coverage and fix availability", "points": 10, "ai": true},
-            {"text": "Application compatibility", "points": 10, "ai": false},
-            {"text": "Approval, deployment and rollback path", "points": 10, "ai": false}
+            {"text": "Dependency inventory", "points": 10, "ai": false},
+            {"text": "Fix coverage", "points": 10, "ai": false},
+            {"text": "Production records", "points": 10, "ai": true},
+            {"text": "Remediation time", "points": 10, "ai": true}
           ]
         },
         {
-          "prompt": "Which four claims would go beyond the evidence supplied in these notes?",
+          "prompt": "What should the customer and account team do next?",
           "answers": [
-            {"text": "Lightwell covers the exact package/version", "points": 10, "ai": false},
-            {"text": "A compatible fix is available", "points": 10, "ai": true},
-            {"text": "Remediation has succeeded in production", "points": 10, "ai": false},
-            {"text": "Remediation time has measurably improved", "points": 10, "ai": false}
+            {"text": "Inventory dependencies", "points": 10, "ai": false},
+            {"text": "Validate fix fit", "points": 10, "ai": false},
+            {"text": "Plan fix test", "points": 10, "ai": false},
+            {"text": "Scope support", "points": 10, "ai": false}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "AI Scenario",
+      "description": "Unknowns about the AI pilot, evidence of how well it works, and next actions.",
+      "questions": [
+        {
+          "prompt": "What is still unknown about the pilot in the account plan?",
+          "answers": [
+            {"text": "Product configuration unknown", "points": 10, "ai": true},
+            {"text": "Execution authority unconfirmed", "points": 10, "ai": true},
+            {"text": "Usage scale unknown", "points": 10, "ai": true},
+            {"text": "Service improvement unknown", "points": 10, "ai": true}
+          ]
+        },
+        {
+          "prompt": "What evidence would show how well this AI pilot works?",
+          "answers": [
+            {"text": "Usage metrics", "points": 10, "ai": true},
+            {"text": "Task success", "points": 10, "ai": false},
+            {"text": "Human effort", "points": 10, "ai": true},
+            {"text": "Cost per successful task", "points": 10, "ai": false}
+          ]
+        },
+        {
+          "prompt": "What should the customer and account team do next?",
+          "answers": [
+            {"text": "Set permissions", "points": 10, "ai": true},
+            {"text": "Gather outcome evidence", "points": 10, "ai": false},
+            {"text": "Gate expansion", "points": 10, "ai": false},
+            {"text": "Scope support", "points": 10, "ai": false}
           ]
         }
       ]
