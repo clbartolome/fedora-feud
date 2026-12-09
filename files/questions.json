@@ -59,6 +59,7 @@
       "questions": [
         {
           "prompt": "Which platforms does the account plan say the central systems and property offices use?",
+          "sales_assistance": "sales_assistance/B1.md",
           "answers": [
             {"text": "z/VM", "points": 5, "ai": true},
             {"text": "PowerVM", "points": 5, "ai": true},
@@ -68,6 +69,7 @@
         },
         {
           "prompt": "What evidence would help us judge progress?",
+          "sales_assistance": "sales_assistance/B2.md",
           "answers": [
             {"text": "Workload inventory", "points": 5, "ai": false},
             {"text": "Migration counts", "points": 5, "ai": true},
@@ -77,6 +79,7 @@
         },
         {
           "prompt": "What should the customer and account team do next?",
+          "sales_assistance": "sales_assistance/B3.md",
           "answers": [
             {"text": "Agree placement", "points": 5, "ai": true},
             {"text": "Completion gates", "points": 5, "ai": false},
@@ -92,6 +95,7 @@
       "questions": [
         {
           "prompt": "What remediation details are still unknown in the account plan?",
+          "sales_assistance": "sales_assistance/A1.md",
           "answers": [
             {"text": "Lightwell fit unknown", "points": 10, "ai": true},
             {"text": "Production fix unverified", "points": 10, "ai": true},
@@ -101,6 +105,7 @@
         },
         {
           "prompt": "What evidence would help us judge progress?",
+          "sales_assistance": "sales_assistance/A2.md",
           "answers": [
             {"text": "Dependency inventory", "points": 10, "ai": false},
             {"text": "Fix coverage", "points": 10, "ai": false},
@@ -110,9 +115,10 @@
         },
         {
           "prompt": "What should the customer and account team do next?",
+          "sales_assistance": "sales_assistance/A3.md",
           "answers": [
             {"text": "Inventory dependencies", "points": 10, "ai": false},
-            {"text": "Validate fix fit", "points": 10, "ai": false},
+            {"text": "Validate fix fit", "points": 10, "ai": true},
             {"text": "Plan fix test", "points": 10, "ai": false},
             {"text": "Scope support", "points": 10, "ai": false}
           ]
@@ -125,6 +131,7 @@
       "questions": [
         {
           "prompt": "What is still unknown about the pilot in the account plan?",
+          "sales_assistance": "sales_assistance/C1.md",
           "answers": [
             {"text": "Product configuration unknown", "points": 10, "ai": true},
             {"text": "Execution authority unconfirmed", "points": 10, "ai": true},
@@ -134,6 +141,7 @@
         },
         {
           "prompt": "What evidence would show how well this AI pilot works?",
+          "sales_assistance": "sales_assistance/C2.md",
           "answers": [
             {"text": "Usage metrics", "points": 10, "ai": true},
             {"text": "Task success", "points": 10, "ai": false},
@@ -143,11 +151,28 @@
         },
         {
           "prompt": "What should the customer and account team do next?",
+          "sales_assistance": "sales_assistance/C3.md",
           "answers": [
             {"text": "Set permissions", "points": 10, "ai": true},
             {"text": "Gather outcome evidence", "points": 10, "ai": false},
             {"text": "Gate expansion", "points": 10, "ai": false},
             {"text": "Scope support", "points": 10, "ai": false}
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Replay",
+      "description": "Unescored scenario replay - virtualization.",
+      "questions": [
+        {
+          "prompt": "What evidence would help us judge progress?",
+          "sales_assistance": "sales_assistance/B2_replay.md",
+          "answers": [
+            {"text": "Workload inventory", "points": 0, "ai": true},
+            {"text": "Migration counts", "points": 0, "ai": true},
+            {"text": "Readiness checks", "points": 0, "ai": true},
+            {"text": "Application tests", "points": 0, "ai": true}
           ]
         }
       ]

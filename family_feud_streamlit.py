@@ -491,6 +491,16 @@ CUSTOM_CSS = """
     filter: brightness(1.1);
     border-color: rgba(247, 182, 18, 0.45);
   }
+
+  /* Collapse the helper iframe; do not use display:none or its script may not run */
+  .stElementContainer:has(iframe[height="0"]),
+  div[data-testid="stIFrame"]:has(iframe[height="0"]) {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -613,6 +623,7 @@ defaults = {
     "award_map": {},
     "just_revealed": {},
     "undo": None,
+    "sa_launch": 0,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -725,15 +736,19 @@ def load_sales_assistance_markdown(ref: Any) -> str:
 def _json_for_script(value: str) -> str:
     return json.dumps(value).replace("<", "\\u003c").replace(">", "\\u003e")
 
-def _sales_assistant_html(prompt: str, answer_md: str = "") -> str:
+def _sales_assistant_html(prompt: str, answer_md: str = "", launch: int = 0) -> str:
     return (
         _SALES_ASSISTANT_HTML
         .replace("__PROMPT_JSON__", _json_for_script(prompt))
         .replace("__ANSWER_JSON__", _json_for_script(answer_md))
+        .replace("__LAUNCH_JSON__", json.dumps(int(launch)))
     )
 
-def mount_sales_assistant_helper(prompt: str, answer_md: str = "") -> None:
-    st.components.v1.html(_sales_assistant_html(prompt, answer_md), height=0)
+def mount_sales_assistant_helper(prompt: str, answer_md: str = "", launch: int = 0) -> None:
+    st.components.v1.html(_sales_assistant_html(prompt, answer_md, launch), height=0)
+
+def launch_sales_assistant() -> None:
+    st.session_state.sa_launch = int(st.session_state.get("sa_launch") or 0) + 1
 
 _SALES_ASSISTANT_HTML = r"""
 <style id="sa-css">
@@ -1083,14 +1098,17 @@ _SALES_ASSISTANT_HTML = r"""
 </template>
 <script type="application/json" id="sa-prompt">__PROMPT_JSON__</script>
 <script type="application/json" id="sa-answer">__ANSWER_JSON__</script>
+<script type="application/json" id="sa-launch">__LAUNCH_JSON__</script>
 <script>
 (function () {
-  const doc = window.parent.document;
+  try {
+  const parentWin = window.parent;
+  const doc = parentWin.document;
   const prompt = JSON.parse(document.getElementById("sa-prompt").textContent);
   const answerMd = JSON.parse(document.getElementById("sa-answer").textContent);
+  const launch = JSON.parse(document.getElementById("sa-launch").textContent);
   const css = document.getElementById("sa-css").textContent;
   const html = document.getElementById("sa-html").innerHTML;
-  const parentWin = window.parent;
 
   parentWin.__ffSaPrompt = prompt;
   parentWin.__ffSaAnswer = answerMd;
@@ -1257,20 +1275,14 @@ _SALES_ASSISTANT_HTML = r"""
   parentWin.__ffOpenSalesAssistant = openSalesAssistant;
   parentWin.__ffCloseSalesAssistant = closeOverlay;
 
-  if (!parentWin.__ffSaClickBound) {
-    parentWin.__ffSaClickBound = true;
-    doc.addEventListener("click", function (evt) {
-      const btn = evt.target.closest("button");
-      if (!btn) return;
-      if (btn.closest("#ff-sa-overlay")) return;
-      const label = (btn.innerText || btn.textContent || "");
-      if (!label.includes("Sales Assistant")) return;
-      evt.preventDefault();
-      evt.stopPropagation();
-      if (typeof parentWin.__ffOpenSalesAssistant === "function") {
-        parentWin.__ffOpenSalesAssistant(parentWin.__ffSaPrompt);
-      }
-    }, true);
+  if (parentWin.__ffSaLastLaunch === undefined) {
+    parentWin.__ffSaLastLaunch = launch;
+  } else if (launch !== parentWin.__ffSaLastLaunch) {
+    parentWin.__ffSaLastLaunch = launch;
+    if (launch) openSalesAssistant(prompt);
+  }
+  } catch (err) {
+    console.error("Fedora Feud Sales Assistant failed to mount", err);
   }
 })();
 </script>
@@ -1589,6 +1601,7 @@ if has_sales_assistance(q):
             icon=":material/add_box:",
             type="primary",
             key=f"sales_assist_{rid[0]}_{rid[1]}",
+            on_click=launch_sales_assistant,
         )
     with rev_col:
         if hidden_left:
@@ -1603,6 +1616,7 @@ if has_sales_assistance(q):
     mount_sales_assistant_helper(
         q["prompt"],
         load_sales_assistance_markdown(q.get("sales_assistance")),
+        launch=int(st.session_state.get("sa_launch") or 0),
     )
 
 for i, a in enumerate(q["answers"]):
