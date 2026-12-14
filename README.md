@@ -139,9 +139,14 @@ oc new-app --image=quay.io/calopezb/fedora-feud:3.4 --name=fedora-feud
 # Expose the app
 oc expose svc fedora-feud --port 8501  
 
-# (Optional) Update Questions
-oc create cm --from-file=files/questions.json questions 
-oc set volume deploy fedora-feud --add --name questions --type configmap --configmap-name questions --mount-path /opt/app-root/src/files
+# (Optional) Override questions.json only — do not mount over the whole files/
+# directory or the Sales Assistant markdown under files/sales_assistance/ disappears
+# and the overlay will type the question but never stream the answer.
+oc create cm --from-file=files/questions.json questions
+oc set volume deploy fedora-feud --add --name questions --type configmap \
+  --configmap-name questions \
+  --mount-path /opt/app-root/src/files/questions.json \
+  --sub-path questions.json
 ```
 
 ---

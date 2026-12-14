@@ -9,7 +9,8 @@ WORKDIR /opt/app-root/src
 
 COPY --chown=1001:0 . /opt/app-root/src
 
-RUN pip install --no-cache-dir streamlit==1.50.0
+RUN pip install --no-cache-dir streamlit==1.50.0 \
+    && cp -a files/sales_assistance bundled_sales_assistance
 
 EXPOSE 8501
 

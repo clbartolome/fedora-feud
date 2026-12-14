@@ -763,10 +763,15 @@ def load_sales_assistance_markdown(ref: Any) -> str:
     rel = ref.strip().lstrip("/")
     if not rel:
         return ""
+    qdir = os.path.dirname(QUESTIONS_PATH) or "files"
+    name = os.path.basename(rel)
     candidates = [
         os.path.join("files", rel),
         rel,
-        os.path.join("files", "sales_assistance", os.path.basename(rel)),
+        os.path.join(qdir, rel),
+        os.path.join("files", "sales_assistance", name),
+        os.path.join(qdir, "sales_assistance", name),
+        os.path.join("bundled_sales_assistance", name),
     ]
     for path in candidates:
         if os.path.isfile(path):
@@ -774,7 +779,7 @@ def load_sales_assistance_markdown(ref: Any) -> str:
                 with open(path, encoding="utf-8") as fh:
                     return fh.read()
             except OSError:
-                return ""
+                continue
     return ""
 
 def _json_for_script(value: str) -> str:
@@ -1026,6 +1031,7 @@ _SALES_ASSISTANT_HTML = r"""
   .ff-sa-answer strong { font-weight: 600; }
   .ff-sa-answer em { font-style: italic; }
   .ff-sa-answer a { color: #0f62fe; text-decoration: none; }
+  .ff-sa-answer .ff-sa-green { color: #198038; font-weight: 600; }
   .ff-sa-answer hr { border: 0; border-top: 1px solid #e0e0e0; margin: 1.4em 0; }
 </style>
 <template id="sa-html">
@@ -1220,7 +1226,7 @@ _SALES_ASSISTANT_HTML = r"""
     if (evt.key === "Escape") closeOverlay();
   }
 
-  function inlineFmt(text) {
+  function fmtInlineBits(text) {
     let t = String(text)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
@@ -1229,6 +1235,21 @@ _SALES_ASSISTANT_HTML = r"""
     t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
     t = t.replace(/\*([^*]+)\*/g, "<em>$1</em>");
     return t;
+  }
+
+  function inlineFmt(text) {
+    const src = String(text);
+    const re = /<green>([\s\S]*?)(<\/green>|$)/gi;
+    let out = "";
+    let last = 0;
+    let m;
+    while ((m = re.exec(src))) {
+      out += fmtInlineBits(src.slice(last, m.index));
+      out += '<span class="ff-sa-green">' + fmtInlineBits(m[1]) + "</span>";
+      last = m.index + m[0].length;
+    }
+    out += fmtInlineBits(src.slice(last));
+    return out;
   }
 
   function renderMarkdown(md) {

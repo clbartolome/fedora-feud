@@ -2,7 +2,7 @@
 
 ## GAME ANSWER:
 
-- Workload inventory by platform
-- Dated completion and remaining counts
-- Resort phase readiness checks
-- Agreed operational acceptance results
+- <green>Workload inventory by platform</green>
+- <green>Dated completion and remaining counts</green>
+- <green>Resort phase readiness checks</green>
+- <green>Agreed operational acceptance results</green>
