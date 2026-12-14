@@ -19,6 +19,8 @@ CUSTOM_CSS = """
     background: rgb(1 24 51) !important;
     color-scheme: dark !important;
     color: rgba(255,255,255,0.92) !important;
+    overflow-x: hidden !important;
+    overflow-anchor: none;
   }
   [data-baseweb="popover"], [data-baseweb="menu"] { color-scheme: dark !important; }
 
@@ -543,6 +545,168 @@ CUSTOM_CSS = """
     font-size: 1.55rem !important;
     color: rgb(247, 182, 18) !important;
   }
+
+  .ff-slot {
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+    line-height: 0 !important;
+  }
+  .stElementContainer:has(.ff-slot) {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  [class*="st-key-ff_strike_btn_"] {
+    display: flex !important;
+    justify-content: center;
+    margin: 0 !important;
+    height: 44px !important;
+  }
+  [class*="st-key-ff_strike_btn_"] button,
+  [class*="st-key-ff_strike_btn_"] [data-testid="stBaseButton-secondary"] {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    max-width: 44px !important;
+    min-height: 44px !important;
+    max-height: 44px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    font-weight: 800 !important;
+    font-size: 1.7rem !important;
+    line-height: 1 !important;
+    cursor: pointer !important;
+    letter-spacing: 0 !important;
+    box-shadow: none !important;
+    filter: none !important;
+    transform-origin: center center;
+  }
+  div[data-testid="stColumn"]:has(.ff-slot-0.is-off) .st-key-ff_strike_btn_0 button,
+  div[data-testid="stColumn"]:has(.ff-slot-1.is-off) .st-key-ff_strike_btn_1 button,
+  div[data-testid="stColumn"]:has(.ff-slot-2.is-off) .st-key-ff_strike_btn_2 button {
+    border: 1.5px solid rgba(255,255,255,0.14) !important;
+    background: rgba(255,255,255,0.04) !important;
+    color: rgba(255,255,255,0.18) !important;
+  }
+  div[data-testid="stColumn"]:has(.ff-slot-0.is-off) .st-key-ff_strike_btn_0 button:hover,
+  div[data-testid="stColumn"]:has(.ff-slot-1.is-off) .st-key-ff_strike_btn_1 button:hover,
+  div[data-testid="stColumn"]:has(.ff-slot-2.is-off) .st-key-ff_strike_btn_2 button:hover {
+    border-color: rgba(255,255,255,0.32) !important;
+    color: rgba(255,255,255,0.45) !important;
+    background: rgba(255,255,255,0.08) !important;
+  }
+  div[data-testid="stColumn"]:has(.ff-slot-0.is-on) .st-key-ff_strike_btn_0 button,
+  div[data-testid="stColumn"]:has(.ff-slot-1.is-on) .st-key-ff_strike_btn_1 button,
+  div[data-testid="stColumn"]:has(.ff-slot-2.is-on) .st-key-ff_strike_btn_2 button {
+    border: 1.5px solid rgba(255, 80, 95, 0.95) !important;
+    background: radial-gradient(circle at 50% 38%, rgba(255, 90, 105, 0.42), rgba(140, 12, 32, 0.22)) !important;
+    color: #ff4d5d !important;
+    text-shadow: 0 0 12px rgba(255, 77, 93, 0.65);
+  }
+  div[data-testid="stColumn"]:has(.ff-slot-0.is-slam) .st-key-ff_strike_btn_0 button,
+  div[data-testid="stColumn"]:has(.ff-slot-1.is-slam) .st-key-ff_strike_btn_1 button,
+  div[data-testid="stColumn"]:has(.ff-slot-2.is-slam) .st-key-ff_strike_btn_2 button {
+    animation: ffStrikeSlam .38s cubic-bezier(.15,1.4,.3,1);
+  }
+  @keyframes ffStrikeSlam {
+    0% { transform: scale(1.22) rotate(-8deg); opacity: .45; }
+    60% { transform: scale(0.96) rotate(3deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); }
+  }
+  .st-key-ff_q_toolbar {
+    position: relative !important;
+    min-height: 48px;
+  }
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-sales_assist_"]),
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-reveal_rest_"]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 180px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-sales_assist_"]) > div:first-child,
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-reveal_rest_"]) > div:first-child {
+    justify-self: start;
+  }
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-sales_assist_"]) > div:nth-child(2),
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-reveal_rest_"]) > div:nth-child(2) {
+    width: 180px !important;
+    max-width: 180px !important;
+    justify-self: center;
+  }
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-sales_assist_"]) > div:last-child,
+  .st-key-ff_q_toolbar [data-testid="stHorizontalBlock"]:has([class*="st-key-reveal_rest_"]) > div:last-child {
+    justify-self: end;
+    display: flex !important;
+    justify-content: flex-end !important;
+    align-items: center !important;
+  }
+  [class*="st-key-reveal_rest_"] {
+    display: flex !important;
+    justify-content: flex-end !important;
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  [class*="st-key-reveal_rest_"] button,
+  [class*="st-key-reveal_rest_"] [data-testid="stBaseButton-secondary"] {
+    height: auto !important;
+    min-height: 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 220px !important;
+    margin-left: auto !important;
+    padding: .38rem .8rem !important;
+    font-size: .82rem !important;
+  }
+  #ff-strike-burst {
+    position: fixed;
+    inset: 0;
+    z-index: 25000;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #ff-strike-burst::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 42%, rgba(255, 32, 48, .28), transparent 58%);
+    animation: ffBurstFlash .7s ease forwards;
+  }
+  .ff-strike-burst-x {
+    font-family: Poppins, sans-serif;
+    font-weight: 800;
+    font-size: min(46vw, 15rem);
+    line-height: .75;
+    color: #ff2030;
+    text-shadow: 0 0 34px rgba(255, 40, 55, .95), 0 10px 42px rgba(0,0,0,.5);
+    animation: ffBurstX .78s cubic-bezier(.13,1.45,.28,1) forwards;
+    transform-origin: center;
+  }
+  @keyframes ffBurstX {
+    0% { transform: scale(.12) rotate(-28deg); opacity: 0; }
+    16% { transform: scale(1.22) rotate(10deg); opacity: 1; }
+    48% { transform: scale(1) rotate(-4deg); opacity: 1; }
+    100% { transform: scale(.28) rotate(0); opacity: 0; }
+  }
+  @keyframes ffBurstFlash {
+    0% { opacity: 0; }
+    12% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .st-key-ff_strike_add,
+  [class*="st-key-ff_strike_add"] {
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -668,6 +832,10 @@ defaults = {
     "sa_launch": 0,
     "timer_launch": 0,
     "timer_seconds": 180,
+    "strikes": [False, False, False],
+    "strikes_rid": None,
+    "just_strike": None,
+    "strike_burst": 0,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -813,6 +981,113 @@ def mount_timer_helper(seconds: int, launch: int) -> None:
         .replace("__LAUNCH_JSON__", json.dumps(int(launch))),
         height=0,
     )
+
+def ensure_strikes(rid: Tuple[int, int]) -> None:
+    if st.session_state.get("strikes_rid") != rid:
+        st.session_state.strikes = [False, False, False]
+        st.session_state.strikes_rid = rid
+        st.session_state.just_strike = None
+
+def toggle_strike(idx: int) -> None:
+    rid = (st.session_state.round_index, st.session_state.q_in_round)
+    ensure_strikes(rid)
+    strikes = list(st.session_state.strikes)
+    i = int(idx)
+    if not 0 <= i < 3:
+        return
+    strikes[i] = not strikes[i]
+    st.session_state.strikes = strikes
+    st.session_state.just_strike = i if strikes[i] else None
+    if strikes[i]:
+        st.session_state.strike_burst = int(st.session_state.get("strike_burst") or 0) + 1
+
+def mark_next_strike() -> None:
+    rid = (st.session_state.round_index, st.session_state.q_in_round)
+    ensure_strikes(rid)
+    strikes = list(st.session_state.strikes)
+    for i, on in enumerate(strikes):
+        if not on:
+            strikes[i] = True
+            st.session_state.strikes = strikes
+            st.session_state.just_strike = i
+            st.session_state.strike_burst = int(st.session_state.get("strike_burst") or 0) + 1
+            return
+
+def render_strikes(rid: Tuple[int, int]) -> None:
+    ensure_strikes(rid)
+    marked = list(st.session_state.get("strikes") or [False, False, False])
+    just = st.session_state.pop("just_strike", None)
+    x1, x2, x3 = st.columns(3, gap="small")
+    for col, i in zip((x1, x2, x3), range(3)):
+        with col:
+            state = "is-on" if marked[i] else "is-off"
+            slam = " is-slam" if just == i else ""
+            st.markdown(
+                f"<div class='ff-slot ff-slot-{i} {state}{slam}'></div>",
+                unsafe_allow_html=True,
+            )
+            st.button(
+                "×",
+                key=f"ff_strike_btn_{i}",
+                on_click=toggle_strike,
+                args=(i,),
+            )
+    st.button("Add strike", key="ff_strike_add", on_click=mark_next_strike)
+
+def mount_strike_helper(burst: int = 0) -> None:
+    st.components.v1.html(
+        _STRIKE_KEY_HTML.replace("__BURST__", json.dumps(int(burst))),
+        height=0,
+    )
+
+_STRIKE_KEY_HTML = r"""
+<script type="application/json" id="ff-strike-burst-n">__BURST__</script>
+<script>
+(function () {
+  try {
+    const parentWin = window.top || window.parent;
+    const doc = parentWin.document;
+    const burst = JSON.parse(document.getElementById("ff-strike-burst-n").textContent);
+    function onStrikeKey(evt) {
+      if (evt.key !== "x" && evt.key !== "X") return;
+      if (evt.altKey || evt.ctrlKey || evt.metaKey) return;
+      if (doc.getElementById("ff-timer-overlay")) return;
+      if (doc.getElementById("ff-sa-overlay")) return;
+      const tag = (evt.target && evt.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      evt.preventDefault();
+      if (typeof evt.stopPropagation === "function") evt.stopPropagation();
+      const btn = doc.querySelector("[class*='st-key-ff_strike_add'] button");
+      if (btn) btn.click();
+    }
+    function showStrikeBurst() {
+      const old = doc.getElementById("ff-strike-burst");
+      if (old) old.remove();
+      const el = doc.createElement("div");
+      el.id = "ff-strike-burst";
+      el.innerHTML = '<div class="ff-strike-burst-x">×</div>';
+      doc.body.appendChild(el);
+      parentWin.setTimeout(function () {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 820);
+    }
+    if (parentWin.__ffStrikeOnKey) {
+      parentWin.removeEventListener("keydown", parentWin.__ffStrikeOnKey, true);
+    }
+    parentWin.__ffStrikeOnKey = onStrikeKey;
+    parentWin.addEventListener("keydown", onStrikeKey, true);
+    if (parentWin.__ffStrikeBurst === undefined) {
+      parentWin.__ffStrikeBurst = burst;
+    } else if (burst && burst !== parentWin.__ffStrikeBurst) {
+      parentWin.__ffStrikeBurst = burst;
+      showStrikeBurst();
+    }
+  } catch (err) {
+    console.error("Fedora Feud strikes helper failed", err);
+  }
+})();
+</script>
+"""
 
 def render_timer_button(key: str, seconds: int) -> None:
     st.button(
@@ -1751,6 +2026,10 @@ def start_game():
     st.session_state.award_map = {}
     st.session_state.just_revealed = {}
     st.session_state.undo = None
+    st.session_state.strikes = [False, False, False]
+    st.session_state.strikes_rid = None
+    st.session_state.just_strike = None
+    st.session_state.strike_burst = 0
     st.session_state.finished = False
     st.session_state.started = True
     st.session_state.screen = "round_menu"
@@ -2020,24 +2299,24 @@ mount_timer_helper(
 st.divider()
 
 hidden_left = any(not x for x in revealed)
-if has_sales_assistance(q):
-    sa_col, _empt, rev_col = st.columns([3, 6, 3])
+with st.container(key="ff_q_toolbar"):
+    sa_col, strike_col, rev_col = st.columns([1, 1, 1], vertical_alignment="center")
     with sa_col:
-        st.button(
-            "Sales Assistant ↗",
-            icon=":material/add_box:",
-            type="primary",
-            key=f"sales_assist_{rid[0]}_{rid[1]}",
-            on_click=launch_sales_assistant,
-        )
+        if has_sales_assistance(q):
+            st.button(
+                "Sales Assistant ↗",
+                icon=":material/add_box:",
+                type="primary",
+                key=f"sales_assist_{rid[0]}_{rid[1]}",
+                on_click=launch_sales_assistant,
+            )
+    with strike_col:
+        render_strikes(rid)
     with rev_col:
         if hidden_left:
-            st.button("Reveal remaining", key=f"reveal_rest_{rid[0]}_{rid[1]}", on_click=reveal_remaining, use_container_width=True)
-else:
-    _empt, rev_col = st.columns([9, 3])
-    with rev_col:
-        if hidden_left:
-            st.button("Reveal remaining", key=f"reveal_rest_{rid[0]}_{rid[1]}", on_click=reveal_remaining, use_container_width=True)
+            st.button("Reveal remaining", key=f"reveal_rest_{rid[0]}_{rid[1]}", on_click=reveal_remaining)
+
+mount_strike_helper(int(st.session_state.get("strike_burst") or 0))
 
 if has_sales_assistance(q):
     mount_sales_assistant_helper(
