@@ -501,6 +501,48 @@ CUSTOM_CSS = """
     padding: 0 !important;
     overflow: hidden !important;
   }
+
+  .ff-timer-slot { height: 52px; }
+
+  [class*="st-key-open_timer_"] {
+    display: flex !important;
+    justify-content: flex-end;
+    margin: 0 !important;
+  }
+  [class*="st-key-open_timer_"] button,
+  [class*="st-key-open_timer_"] [data-testid="stBaseButton-secondary"] {
+    width: 52px !important;
+    height: 52px !important;
+    min-width: 52px !important;
+    max-width: 52px !important;
+    border-radius: 50% !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    overflow: hidden !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border: 1px solid rgba(247, 182, 18, 0.55) !important;
+    background: rgba(255,255,255,0.10) !important;
+    color: rgb(247, 182, 18) !important;
+    box-shadow: 0 8px 22px rgba(0,0,0,.28) !important;
+  }
+  [class*="st-key-open_timer_"] button:hover,
+  [class*="st-key-open_timer_"] [data-testid="stBaseButton-secondary"]:hover {
+    background: rgba(247, 182, 18, 0.22) !important;
+    border-color: rgba(247, 182, 18, 0.9) !important;
+    color: #ffe7a3 !important;
+    filter: none;
+  }
+  [class*="st-key-open_timer_"] button p,
+  [class*="st-key-open_timer_"] button [data-testid="stMarkdownContainer"] {
+    display: none !important;
+  }
+  [class*="st-key-open_timer_"] button [data-testid="stIconMaterial"],
+  [class*="st-key-open_timer_"] button span {
+    font-size: 1.55rem !important;
+    color: rgb(247, 182, 18) !important;
+  }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
@@ -624,6 +666,8 @@ defaults = {
     "just_revealed": {},
     "undo": None,
     "sa_launch": 0,
+    "timer_launch": 0,
+    "timer_seconds": 180,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -749,6 +793,30 @@ def mount_sales_assistant_helper(prompt: str, answer_md: str = "", launch: int =
 
 def launch_sales_assistant() -> None:
     st.session_state.sa_launch = int(st.session_state.get("sa_launch") or 0) + 1
+
+TIMER_ROUND_SECONDS = 180
+TIMER_QUESTION_SECONDS = 30
+
+def open_countdown(seconds: int) -> None:
+    st.session_state.timer_seconds = max(0, int(seconds))
+    st.session_state.timer_launch = int(st.session_state.get("timer_launch") or 0) + 1
+
+def mount_timer_helper(seconds: int, launch: int) -> None:
+    st.components.v1.html(
+        _TIMER_HTML
+        .replace("__SECONDS_JSON__", json.dumps(int(seconds)))
+        .replace("__LAUNCH_JSON__", json.dumps(int(launch))),
+        height=0,
+    )
+
+def render_timer_button(key: str, seconds: int) -> None:
+    st.button(
+        "Timer",
+        icon=":material/timer:",
+        key=key,
+        on_click=open_countdown,
+        args=(int(seconds),),
+    )
 
 _SALES_ASSISTANT_HTML = r"""
 <style id="sa-css">
@@ -1288,6 +1356,327 @@ _SALES_ASSISTANT_HTML = r"""
 </script>
 """
 
+_TIMER_HTML = r"""
+<style id="ff-timer-css">
+  #ff-timer-overlay {
+    position: fixed; inset: 0; z-index: 19900;
+    background: rgba(1, 16, 36, .74);
+    backdrop-filter: blur(12px);
+    display: flex; align-items: center; justify-content: center;
+    font-family: Poppins, "Segoe UI", sans-serif;
+    color: rgba(255,255,255,0.94);
+  }
+  #ff-timer-overlay:focus { outline: none; }
+  #ff-timer-overlay * { box-sizing: border-box; }
+  .ff-timer-modal {
+    position: relative;
+    width: min(560px, 94vw);
+    padding: 1.55rem 1.4rem 1.45rem;
+    border-radius: 24px;
+    border: 1px solid rgba(247, 182, 18, 0.38);
+    background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(1,24,51,0.55));
+    box-shadow: 0 24px 70px rgba(0,0,0,.5);
+    text-align: center;
+  }
+  .ff-timer-close {
+    position: absolute; top: 14px; right: 14px;
+    width: 42px; height: 42px; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.92);
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .ff-timer-close:hover {
+    background: rgba(255,255,255,0.16);
+    border-color: rgba(255,255,255,0.4);
+  }
+  .ff-timer-kicker {
+    font-weight: 800;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-size: 0.82rem;
+    color: rgb(247, 182, 18);
+    margin-bottom: 0.35rem;
+  }
+  .ff-timer-ring {
+    margin: 0.35rem auto 1rem;
+    width: min(420px, 78vw);
+    aspect-ratio: 1;
+    max-height: min(420px, 58vh);
+    border-radius: 50%;
+    border: 3px solid rgba(247, 182, 18, 0.5);
+    box-shadow: 0 0 0 12px rgba(247, 182, 18, 0.08), 0 18px 44px rgba(0,0,0,.32);
+    background: radial-gradient(circle at 50% 38%, rgba(255,255,255,0.10), rgba(1,24,51,0.42));
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .ff-timer-ring.zero {
+    border-color: rgba(255, 80, 95, 0.9);
+    box-shadow: 0 0 0 12px rgba(255, 80, 95, 0.12), 0 18px 44px rgba(0,0,0,.32);
+  }
+  .ff-timer-time {
+    font-weight: 800;
+    font-size: clamp(4.6rem, 14vw, 7.4rem);
+    line-height: 0.95;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums lining-nums;
+    color: #fff;
+    text-shadow: 0 6px 28px rgba(0,0,0,.45);
+    user-select: none;
+  }
+  .ff-timer-time .colon {
+    color: rgb(247, 182, 18);
+    margin: 0 0.02em;
+  }
+  .ff-timer-time.zero {
+    color: #ff4d5d;
+    animation: ffTimerPulse 0.9s ease-in-out infinite;
+  }
+  .ff-timer-time.zero .colon { color: #ff4d5d; }
+  @keyframes ffTimerPulse {
+    0%, 100% { opacity: 1; filter: drop-shadow(0 0 8px rgba(255,77,93,.35)); }
+    50% { opacity: 0.84; filter: drop-shadow(0 0 20px rgba(255,77,93,.8)); }
+  }
+  .ff-timer-status {
+    margin-top: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.92rem;
+    opacity: 0.78;
+  }
+  .ff-timer-status.zero { color: #ff4d5d; opacity: 1; }
+  .ff-timer-hints {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  }
+  .ff-timer-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 999px;
+    padding: 7px 12px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.16);
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: rgba(255,255,255,0.9);
+  }
+  .ff-timer-chip .k {
+    font-weight: 800;
+    color: rgb(247, 182, 18);
+    margin-right: 2px;
+  }
+</style>
+<template id="ff-timer-html">
+  <div class="ff-timer-modal" role="dialog" aria-label="Countdown timer" aria-modal="true">
+    <button type="button" class="ff-timer-close" id="ffTimerClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+        <path d="M2 2l10 10M12 2 2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="ff-timer-kicker">Countdown</div>
+    <div class="ff-timer-ring" id="ffTimerRing">
+      <div class="ff-timer-time" id="ffTimerTime"></div>
+      <div class="ff-timer-status" id="ffTimerStatus">Ready</div>
+    </div>
+    <div class="ff-timer-hints">
+      <span class="ff-timer-chip"><span class="k">↑</span> +10s</span>
+      <span class="ff-timer-chip"><span class="k">↓</span> −10s</span>
+      <span class="ff-timer-chip"><span class="k">Space</span> start</span>
+    </div>
+  </div>
+</template>
+<script type="application/json" id="ff-timer-seconds">__SECONDS_JSON__</script>
+<script type="application/json" id="ff-timer-launch">__LAUNCH_JSON__</script>
+<script>
+(function () {
+  try {
+  const parentWin = window.top || window.parent;
+  const doc = parentWin.document;
+  const seconds = JSON.parse(document.getElementById("ff-timer-seconds").textContent);
+  const launch = JSON.parse(document.getElementById("ff-timer-launch").textContent);
+  parentWin.__ffTimerCss = document.getElementById("ff-timer-css").textContent;
+  parentWin.__ffTimerHtml = document.getElementById("ff-timer-html").innerHTML;
+
+  const MAX = 99 * 60 + 59;
+  const state = parentWin.__ffTimerState || { remaining: 0, running: false, endTime: 0, tickId: null };
+  parentWin.__ffTimerState = state;
+
+  function currentRemaining() {
+    if (state.running && state.endTime) {
+      return Math.max(0, (state.endTime - Date.now()) / 1000);
+    }
+    return Math.max(0, state.remaining);
+  }
+
+  function formatParts(sec) {
+    const total = Math.max(0, Math.ceil(sec - 1e-9));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return { m: String(m), s: String(s).padStart(2, "0"), total: total };
+  }
+
+  function render() {
+    const wrap = doc.getElementById("ff-timer-overlay");
+    if (!wrap) return;
+    const timeEl = wrap.querySelector("#ffTimerTime");
+    const statusEl = wrap.querySelector("#ffTimerStatus");
+    const ring = wrap.querySelector("#ffTimerRing");
+    const parts = formatParts(currentRemaining());
+    const zero = parts.total <= 0;
+    if (timeEl) {
+      timeEl.classList.toggle("zero", zero);
+      timeEl.innerHTML = '<span class="m">' + parts.m + '</span><span class="colon">:</span><span class="s">' + parts.s + "</span>";
+    }
+    if (ring) ring.classList.toggle("zero", zero);
+    if (statusEl) {
+      statusEl.classList.toggle("zero", zero);
+      if (zero) statusEl.textContent = "Time's up";
+      else if (state.running) statusEl.textContent = "Counting down";
+      else statusEl.textContent = "Ready";
+    }
+  }
+
+  function clearTick() {
+    if (state.tickId) {
+      parentWin.clearTimeout(state.tickId);
+      state.tickId = null;
+    }
+  }
+
+  function tick() {
+    if (currentRemaining() <= 0) {
+      state.remaining = 0;
+      state.running = false;
+      state.endTime = 0;
+      clearTick();
+      render();
+      return;
+    }
+    render();
+    state.tickId = parentWin.setTimeout(tick, 150);
+  }
+
+  function adjust(delta) {
+    let cur = currentRemaining();
+    cur = Math.max(0, Math.min(MAX, cur + delta));
+    state.remaining = cur;
+    if (state.running) {
+      if (cur <= 0) {
+        state.running = false;
+        state.endTime = 0;
+        clearTick();
+      } else {
+        state.endTime = Date.now() + cur * 1000;
+      }
+    }
+    render();
+  }
+
+  function toggleRun() {
+    const cur = currentRemaining();
+    if (cur <= 0) return;
+    if (state.running) {
+      state.remaining = cur;
+      state.running = false;
+      state.endTime = 0;
+      clearTick();
+      render();
+      return;
+    }
+    state.running = true;
+    state.endTime = Date.now() + cur * 1000;
+    tick();
+  }
+
+  function onTimerKey(evt) {
+    if (!doc.getElementById("ff-timer-overlay")) return;
+    if (doc.getElementById("ff-sa-overlay")) return;
+    const key = evt.key;
+    const code = evt.code;
+    const up = key === "ArrowUp" || code === "ArrowUp";
+    const down = key === "ArrowDown" || code === "ArrowDown";
+    const space = key === " " || key === "Spacebar" || code === "Space";
+    const esc = key === "Escape" || code === "Escape";
+    if (!up && !down && !space && !esc) return;
+    evt.preventDefault();
+    if (typeof evt.stopPropagation === "function") evt.stopPropagation();
+    if (typeof evt.stopImmediatePropagation === "function") evt.stopImmediatePropagation();
+    if (esc) { closeTimer(); return; }
+    if (up) { adjust(10); return; }
+    if (down) { adjust(-10); return; }
+    if (evt.repeat) return;
+    toggleRun();
+  }
+
+  function unbindKeys() {
+    if (parentWin.__ffTimerOnKey) {
+      parentWin.removeEventListener("keydown", parentWin.__ffTimerOnKey, true);
+      parentWin.__ffTimerOnKey = null;
+    }
+  }
+
+  function bindKeys() {
+    unbindKeys();
+    parentWin.__ffTimerOnKey = onTimerKey;
+    parentWin.addEventListener("keydown", onTimerKey, true);
+  }
+
+  function closeTimer() {
+    clearTick();
+    state.running = false;
+    state.endTime = 0;
+    unbindKeys();
+    const wrap = doc.getElementById("ff-timer-overlay");
+    if (wrap) wrap.remove();
+    const style = doc.getElementById("ff-timer-style");
+    if (style) style.remove();
+  }
+
+  function openTimer(startSeconds) {
+    closeTimer();
+    let style = doc.getElementById("ff-timer-style");
+    if (!style) {
+      style = doc.createElement("style");
+      style.id = "ff-timer-style";
+      doc.head.appendChild(style);
+    }
+    style.textContent = parentWin.__ffTimerCss || "";
+
+    const wrap = doc.createElement("div");
+    wrap.id = "ff-timer-overlay";
+    wrap.tabIndex = -1;
+    wrap.innerHTML = parentWin.__ffTimerHtml || "";
+    doc.body.appendChild(wrap);
+
+    state.remaining = Math.max(0, Math.min(MAX, Number(startSeconds) || 0));
+    state.running = false;
+    state.endTime = 0;
+    render();
+
+    const closeBtn = wrap.querySelector("#ffTimerClose");
+    if (closeBtn) closeBtn.addEventListener("click", closeTimer);
+    bindKeys();
+    if (doc.activeElement && doc.activeElement.blur) doc.activeElement.blur();
+    wrap.focus();
+  }
+
+  parentWin.__ffOpenTimer = openTimer;
+  parentWin.__ffCloseTimer = closeTimer;
+  if (doc.getElementById("ff-timer-overlay")) bindKeys();
+
+  if (parentWin.__ffTimerLastLaunch === undefined) {
+    parentWin.__ffTimerLastLaunch = launch;
+  } else if (launch !== parentWin.__ffTimerLastLaunch) {
+    parentWin.__ffTimerLastLaunch = launch;
+    if (launch) openTimer(seconds);
+  }
+  } catch (err) {
+    console.error("Fedora Feud timer failed to mount", err);
+  }
+})();
+</script>
+"""
+
 def current_round() -> Round:
     n = len(ROUNDS)
     idx = int(st.session_state.get("round_index", 0) or 0)
@@ -1506,14 +1895,26 @@ if st.session_state.screen == "round_intro":
 if st.session_state.started and st.session_state.screen == "round_menu":
     played = set(st.session_state.get("played_rounds") or [])
 
-    st.markdown(
-        """
-        <div class="ff-center" style="margin-top:1.4rem; margin-bottom:1.1rem;">
-            <h1 class="ff-title" style="font-size:2.6rem; margin:0;">Choose a round</h1>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    st.markdown("<div style='height:1.15rem'></div>", unsafe_allow_html=True)
+    hdr_l, hdr_c, hdr_r = st.columns([1, 6, 1], vertical_alignment="center")
+    with hdr_l:
+        st.markdown("<div class='ff-timer-slot'></div>", unsafe_allow_html=True)
+    with hdr_c:
+        st.markdown(
+            """
+            <div class="ff-center">
+                <h1 class="ff-title" style="font-size:2.6rem; margin:0;">Choose a round</h1>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with hdr_r:
+        render_timer_button("open_timer_menu", TIMER_ROUND_SECONDS)
+    mount_timer_helper(
+        int(st.session_state.get("timer_seconds") or TIMER_ROUND_SECONDS),
+        int(st.session_state.get("timer_launch") or 0),
     )
+    st.markdown("<div style='height:0.85rem'></div>", unsafe_allow_html=True)
 
     st.markdown(standings_html(), unsafe_allow_html=True)
 
@@ -1583,12 +1984,17 @@ awarded = st.session_state.award_map[rid]
 just = st.session_state.get("just_revealed") or {}
 just_idxs = just.get("idxs") if just.get("rid") == rid else []
 
-head_left, head_right = st.columns([4, 1])
+head_left, timer_col = st.columns([12, 0.9], vertical_alignment="top")
 with head_left:
     st.markdown(f"### ❓ {q['prompt']}")
-with head_right:
     rtitle = current_round().get("title", f"Round {st.session_state.round_index + 1}")
     st.caption(f"{rtitle} - Q {st.session_state.q_in_round + 1} / {len(round_questions())}")
+with timer_col:
+    render_timer_button("open_timer_q", TIMER_QUESTION_SECONDS)
+mount_timer_helper(
+    int(st.session_state.get("timer_seconds") or TIMER_QUESTION_SECONDS),
+    int(st.session_state.get("timer_launch") or 0),
+)
 
 st.divider()
 
