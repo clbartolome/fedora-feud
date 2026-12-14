@@ -101,26 +101,7 @@ CUSTOM_CSS = """
   .ff-pill .lbl { font-weight:700 }
   .ff-pill .val { font-weight:800 }
 
-  #MainMenu, header, footer {visibility: hidden;}
-
-  /* End-game confirm: Streamlit dialogs stay light; keep buttons readable */
-  [data-testid="stDialog"],
-  [data-testid="stDialog"] > div,
-  [data-testid="stModal"] {
-    background: rgb(1, 24, 51) !important;
-    color: rgba(255,255,255,0.92) !important;
-    color-scheme: dark !important;
-  }
-  [data-testid="stDialog"] p,
-  [data-testid="stDialog"] span,
-  [data-testid="stDialog"] h1,
-  [data-testid="stDialog"] h2,
-  [data-testid="stDialog"] h3,
-  [data-testid="stDialog"] [data-testid="stMarkdownContainer"],
-  [data-testid="stDialog"] [data-testid="stMarkdownContainer"] p,
-  [data-testid="stDialog"] [data-testid="stWidgetLabel"] p {
-    color: rgba(255,255,255,0.92) !important;
-  }
+  #MainMenu, [data-testid="stHeader"], footer {visibility: hidden;}
 
   /* Compact selectbox styling */
   [data-baseweb="select"] > div {
@@ -836,6 +817,7 @@ defaults = {
     "strikes_rid": None,
     "just_strike": None,
     "strike_burst": 0,
+    "confirm_end": False,
 }
 for k, v in defaults.items():
     if k not in st.session_state:
@@ -2030,6 +2012,7 @@ def start_game():
     st.session_state.strikes_rid = None
     st.session_state.just_strike = None
     st.session_state.strike_burst = 0
+    st.session_state.confirm_end = False
     st.session_state.finished = False
     st.session_state.started = True
     st.session_state.screen = "round_menu"
@@ -2040,20 +2023,15 @@ def play_round(idx: int):
     st.session_state.screen = "question"
 
 def end_game():
+    st.session_state.confirm_end = False
     st.session_state.finished = True
     st.session_state.screen = "final"
 
-@st.dialog("End this game?")
-def confirm_end_game_dialog():
-    st.write("You'll go to the final standings and won't be able to play more rounds.")
-    cancel_col, ok_col = st.columns(2)
-    with cancel_col:
-        if st.button("Cancel", use_container_width=True):
-            st.rerun()
-    with ok_col:
-        if st.button("Yes, finish", use_container_width=True):
-            end_game()
-            st.rerun()
+def request_end_game():
+    st.session_state.confirm_end = True
+
+def cancel_end_game():
+    st.session_state.confirm_end = False
 
 def finish_current_round():
     played = list(st.session_state.get("played_rounds") or [])
@@ -2218,6 +2196,27 @@ if st.session_state.started and st.session_state.screen == "round_menu":
 
     st.markdown(standings_html(), unsafe_allow_html=True)
 
+    if st.session_state.get("confirm_end"):
+        st.markdown(
+            """
+            <div class="ff-center" style="padding:1.6rem 0 1.1rem;">
+                <div class="ff-card" style="max-width:28rem; margin:0 auto; padding:1.35rem 1.4rem 1.2rem;">
+                    <h1 class="ff-title" style="font-size:2rem; margin:0;">End this game?</h1>
+                    <p style="opacity:.78; margin:.7rem auto 0;">
+                        You'll go to the final standings and won't be able to play more rounds.
+                    </p>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        _sp_l, cancel_col, ok_col, _sp_r = st.columns([1.4, 1.1, 1.1, 1.4])
+        with cancel_col:
+            st.button("Cancel", use_container_width=True, key="cancel_end_game", on_click=cancel_end_game)
+        with ok_col:
+            st.button("Yes, finish", use_container_width=True, key="confirm_end_game", on_click=end_game)
+        st.stop()
+
     def render_end_card():
         st.markdown(
             """
@@ -2228,8 +2227,12 @@ if st.session_state.started and st.session_state.screen == "round_menu":
             """,
             unsafe_allow_html=True,
         )
-        if st.button("End game", key="end_game_btn", use_container_width=True):
-            confirm_end_game_dialog()
+        st.button(
+            "End game",
+            key="end_game_btn",
+            use_container_width=True,
+            on_click=request_end_game,
+        )
 
     def render_round_card(idx: int):
         rnd = ROUNDS[idx]
