@@ -7,10 +7,10 @@
         {
           "prompt": "According to the 2026–2029 Spring Plan executive summary, what are Red Hat’s four strategic priorities?",
           "answers": [
-            {"text": "Agentic AI", "points": 5, "ai": false},
-            {"text": "Virtualization", "points": 5, "ai": false},
-            {"text": "Security", "points": 5, "ai": false},
-            {"text": "Digital sovereignty", "points": 5, "ai": false}
+            {"text": "Agentic AI", "points": 0, "ai": false},
+            {"text": "Virtualization", "points": 0, "ai": false},
+            {"text": "Security", "points": 0, "ai": false},
+            {"text": "Digital sovereignty", "points": 0, "ai": false}
           ]
         }
       ]
@@ -22,10 +22,10 @@
         {
           "prompt": "Which of these really were Fedora release names: Beefy Miracle, Spherical Cow, Schrödinger’s Cat, Heisenbug, Quantum Fedora?",
           "answers": [
-            {"text": "Beefy Miracle (Fedora 17)", "points": 5, "ai": false},
-            {"text": "Spherical Cow (Fedora 18)", "points": 5, "ai": false},
-            {"text": "Schrödinger’s Cat (Fedora 19)", "points": 5, "ai": false},
-            {"text": "Heisenbug (Fedora 20)", "points": 5, "ai": false}
+            {"text": "Beefy Miracle (Fedora 17)", "points": 0, "ai": false},
+            {"text": "Spherical Cow (Fedora 18)", "points": 0, "ai": false},
+            {"text": "Schrödinger’s Cat (Fedora 19)", "points": 0, "ai": false},
+            {"text": "Heisenbug (Fedora 20)", "points": 0, "ai": false}
           ]
         }
       ]
@@ -37,18 +37,18 @@
         {
           "prompt": "Name the four dimensions of adoption maturity.",
           "answers": [
-            {"text": "Product Usage", "points": 5, "ai": false},
-            {"text": "Performance", "points": 5, "ai": false},
-            {"text": "Proficiency", "points": 5, "ai": false},
-            {"text": "Perception", "points": 5, "ai": false}
+            {"text": "Product Usage", "points": 0, "ai": false},
+            {"text": "Performance", "points": 0, "ai": false},
+            {"text": "Proficiency", "points": 0, "ai": false},
+            {"text": "Perception", "points": 0, "ai": false}
           ]
         },
         {
           "prompt": "What do Assess, Measure and Advance help us do?",
           "answers": [
-            {"text": "Assess: observable current customer state", "points": 5, "ai": false},
-            {"text": "Measure: evidence to collect", "points": 5, "ai": false},
-            {"text": "Advance: practical capability actions that close the gap", "points": 5, "ai": false}
+            {"text": "Assess: observable current customer state", "points": 0, "ai": false},
+            {"text": "Measure: evidence to collect", "points": 0, "ai": false},
+            {"text": "Advance: practical capability actions that close the gap", "points": 0, "ai": false}
           ]
         }
       ]
