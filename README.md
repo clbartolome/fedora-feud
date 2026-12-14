@@ -1,7 +1,7 @@
 # 🧠 Fedora Feud
 
 **Fedora Feud** is a fun, interactive **Family Feud–style quiz game** built with [Streamlit](https://streamlit.io/).  
-Facilitators can select the number of teams, reveal answers dynamically, assign points, and even show a big red ❌ when players make a mistake.
+This edition is **Red Hatters vs Sales Assistant**: tap answers to reveal them, score both sides, and race the AI.
 
 Perfect for team-building sessions, workshops, or events!
 
@@ -9,11 +9,9 @@ Perfect for team-building sessions, workshops, or events!
 
 ## 🚀 Features
 
-- 🎮 **Interactive gameplay** — reveal answers, assign points, and move between questions.
-- 👥 **Up to 15 teams** — dynamically displayed on the scoreboard.
-- 🧾 **JSON-based questions** — easy to edit and extend.
-- 💥 **Strike system (❌)** — show a visual strike for wrong answers (auto-disappears).
-- 👁 **"Show" option** — reveal answers without awarding points to any team.
+- 🎮 **Red Hatters vs Sales Assistant** — humans vs the AI, scored live.
+- 🧾 **JSON-based questions** — mark which answers the AI already got (`"ai": true`).
+- 🟢 **Tap to reveal** — Red Hatters fill the left half (green), Sales Assistant the right (purple). **Reveal remaining** gives leftover AI answers to Sales Assistant; other leftovers show with no fill and no points.
 - 🪄 **Modern, glass-style UI** — clean and responsive design.
 - 🐳 **Container-ready** — runs easily with **Podman** or **Docker**.
 
@@ -60,13 +58,13 @@ You can use either **Podman** or **Docker**.
 ### Build the image
 
 ```bash
-podman build -t fedora-feud:2.6 .
+podman build -t fedora-feud:3.4 .
 ```
 
 ### Run the container
 
 ```bash
-podman run -p 8501:8501 fedora-feud:2.6
+podman run -p 8501:8501 fedora-feud:3.4
 ```
 
 Then visit:
@@ -78,26 +76,31 @@ http://localhost:8501
 
 ## 🧾 Questions File Format
 
-The `questions.json` file defines the quiz content.  
-Each question has a **prompt** and a list of **answers** with point values.
+The `files/questions.json` file defines the quiz as a list of rounds.  
+Each round has a **title**, a **description** (shown on the round menu) and **questions**. Each answer has **text**, **points**, and **`ai`**: `true` if Sales Assistant already got that answer, `false` if only Red Hatters score it when tapped.
 
 ```json
-[
-  {
-    "prompt": "Name something people double-check before leaving home",
-    "answers": [
-      {"text": "Keys", "points": 32},
-      {"text": "Phone", "points": 27},
-      {"text": "Wallet", "points": 18},
-      {"text": "Lights off", "points": 9},
-      {"text": "Door locked", "points": 8},
-      {"text": "Stove/Gas", "points": 6}
-    ]
-  }
-]
+{
+  "rounds": [
+    {
+      "title": "Round 1",
+      "description": "A short summary of what this round covers.",
+      "questions": [
+        {
+          "prompt": "Name something people double-check before leaving home",
+          "answers": [
+            {"text": "Keys", "points": 32, "ai": true},
+            {"text": "Phone", "points": 27, "ai": false},
+            {"text": "Wallet", "points": 18, "ai": false}
+          ]
+        }
+      ]
+    }
+  ]
+}
 ```
 
-You can add as many questions as you like!
+Players pick remaining rounds from the menu in any order. **Reveal remaining** awards leftover `ai: true` answers to Sales Assistant only; leftover human answers are shown with no color and do not score.
 
 ---
 
@@ -105,7 +108,6 @@ You can add as many questions as you like!
 
 - **Logo:** replace `fedora_feud.png` with your own image (same filename).
 - **Theme color:** update the RGB value in the CSS block near the top of the Python file.
-- **Number of teams:** adjustable from the start screen (1–15).
 
 ---
 
@@ -114,15 +116,15 @@ You can add as many questions as you like!
 For this section we're using [Quay.io](https://quay.io):
 
 ```bash
-podman tag fedora-feud:2.6 quay.io/calopezb/fedora-feud:2.6
+podman tag fedora-feud:3.4 quay.io/calopezb/fedora-feud:3.4
 podman login quay.io
-podman push quay.io/calopezb/fedora-feud:2.6
+podman push quay.io/calopezb/fedora-feud:3.4
 ```
 
 Then you can pull and run it anywhere with:
 
 ```bash
-podman run -p 8501:8501 quay.io/calopezb/fedora-feud:2.6
+podman run -p 8501:8501 quay.io/calopezb/fedora-feud:3.4
 ```
 
 To start the app in OCP:
@@ -132,7 +134,7 @@ To start the app in OCP:
 oc new-project fedora-feud
 
 # Deploy the app
-oc new-app --image=quay.io/calopezb/fedora-feud:2.6 --name=fedora-feud
+oc new-app --image=quay.io/calopezb/fedora-feud:3.4 --name=fedora-feud
 
 # Expose the app
 oc expose svc fedora-feud --port 8501  
